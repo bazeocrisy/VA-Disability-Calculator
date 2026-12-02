@@ -4,7 +4,8 @@ import { formatCents, formatSignedCents } from './money';
 function describe(label: string, r: CompensationResult): string[] {
   if (r.kind === 'ok') {
     return [
-      `${label}: ${formatCents(r.monthly)}/month · ${formatCents(r.annual)}/year`,
+      `${label}: ${formatCents(r.monthly)}/month · ${formatCents(r.annualized)} annualized (monthly × 12)`,
+      ...r.advisories.map((a) => `  ADVISORY: ${a}`),
       ...r.lines.map((l) => `  - ${l.label}: ${formatCents(l.cents)}`),
     ];
   }
@@ -23,7 +24,7 @@ export function buildSummary(h: Household, r2026: CompensationResult, r2027: Com
   ];
   if (r2026.kind === 'ok' && r2027.kind === 'ok') {
     const d = r2027.monthly - r2026.monthly;
-    lines.push('', `COLA difference (2027 official − 2026 official): ${formatSignedCents(d)}/month · ${formatSignedCents(d * 12)}/year`);
+    lines.push('', `COLA difference (2027 official − 2026 official): ${formatSignedCents(d)}/month · ${formatSignedCents(d * 12)} annualized (monthly × 12)`);
   }
   lines.push(
     '',

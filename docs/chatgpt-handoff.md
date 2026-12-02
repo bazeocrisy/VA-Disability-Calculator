@@ -164,7 +164,7 @@ Claude will then:
 | 2 | ~~**Confirm the 3.6% COLA**~~ — **DONE 2026-11-18.** SSA's official announcement was checked directly and confirms 3.6% | — | Closed |
 | 3 | **Human accuracy review** | You or a trusted reviewer (ideally a VSO or someone familiar with VA rates) | Spot-check several amounts in the calculator against https://www.va.gov/disability/compensation-rates/veteran-rates/ — e.g. 70% with spouse and 1 child = $2,074.45; 30% with spouse = $617.47. |
 | 4 | **Check the links Claude couldn't open** | You | Click the SSA and Congress.gov links on the site's **Sources** tab and confirm they load (both blocked automated checks; VA.gov and eCFR links were confirmed working). |
-| 5 | **Record approval** | You | In `docs/audit.md`, delete the bold release-status line and add one **unindented** line (no leading spaces or tabs) in exactly this form: `APPROVED FOR RELEASE — Reviewer: <your full name> — Date: YYYY-MM-DD`. The deploy workflow checks it strictly (one record, real name, valid date, must match the name you type when running the deploy). |
+| 5 | **Record approval** | You | In `docs/audit.md`, delete the bold release-status line and run `npm run release:hash` on the audited commit, then add one **unindented** line (no leading spaces or tabs) in exactly this form: `APPROVED FOR RELEASE — Reviewer: <your full name> — Date: YYYY-MM-DD — Source-SHA256: <hash>`. Any later change invalidates it. The deploy workflow checks it strictly (one record, real name, valid date, must match the name you type when running the deploy). |
 | 6 | **Turn on GitHub Pages and deploy** | You (Claude can guide) | Repo **Settings → Pages → Source: GitHub Actions**. Merge the PR into `main`, then **Actions → "Deploy to GitHub Pages" → Run workflow** from `main`, entering your name exactly as in the approval line. Optional extra gate: **Settings → Environments → github-pages → Required reviewers**. |
 
 ### Recommended soon after launch
@@ -172,7 +172,7 @@ Claude will then:
 | # | Item | Notes |
 |---|---|---|
 | 7 | **Swap in official 2027 rates when VA publishes them** | Usually late November–December. Claude will save the new VA page, load the official table, remove the "PROJECTED" labels, and update tests and docs. |
-| 8 | **Check S. 4487 status** (Veterans' COLA Act of 2026) | https://www.congress.gov/bill/119th-congress/senate-bill/4487 — Claude couldn't confirm whether it was enacted (site blocked automation). |
+| 8 | ~~**Law status**~~ — **DONE 2026-12-02.** H.R. 8552 became Public Law 119-149 on November 23, 2026 (S. 4487 superseded). | — | Closed |
 | 9 | **Real screen-reader test** | Try the site with iPhone VoiceOver and Android TalkBack. Automated checks passed; real-device testing hasn't been done. |
 | 10 | ~~**Social share image**~~ | **DONE** — cropped from the hero image (`public/og-image.jpg`) and wired into the page's share tags. A custom version with empty space for text is still optional. |
 

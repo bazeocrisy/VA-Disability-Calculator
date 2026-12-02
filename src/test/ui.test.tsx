@@ -48,8 +48,10 @@ describe('App', () => {
     expect(screen.getByText('2027 Official')).toBeTruthy();
     expect(screen.queryByText('PROJECTED')).toBeNull();
     expect(document.body.textContent).not.toMatch(/projected|projection/i);
-    expect(screen.getAllByText(/Nov 18, 2026|2026-11-18/).length).toBeGreaterThan(0);
-    expect(screen.getAllByText(/Dec 1, 2026|December 1, 2026|2026-12-0[12]/).length).toBeGreaterThan(0);
+    const metas = [...document.querySelectorAll('.result-card__meta')].map((m) => m.textContent!.replace(/\s+/g, ' '));
+    expect(metas[0]).toBe('Effective Dec 1, 2025 · now VA’s past rates · verified against VA.gov Dec 2, 2026');
+    expect(metas[1]).toBe('Effective Dec 1, 2026 · verified against VA.gov Dec 2, 2026 · 3.6% COLA');
+    expect(document.body.textContent).not.toMatch(/page updated Dec 1, 2026/); // stale verification metadata
   });
   it('2027 default 70% veteran-alone shows the official $1,873.55', () => {
     render(<App />);

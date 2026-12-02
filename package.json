@@ -9,7 +9,9 @@
     "preview": "vite preview",
     "typecheck": "tsc -b --noEmit",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "release:hash": "node scripts/release-hash.mjs",
+    "release:check": "node scripts/release-approval.mjs docs/audit.md"
   },
   "dependencies": {
     "@fontsource/oswald": "^5.1.0",

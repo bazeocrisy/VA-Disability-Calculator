@@ -1,5 +1,7 @@
 import type { Cents, HouseholdRates, PayableRating, RateTable } from '../data/types';
 import { PAYABLE_RATINGS } from '../data/types';
+import { findAnomaly } from '../data/anomalies';
+import { formatCents } from './money';
 
 export const MAX_CHILDREN = 15;
 
@@ -35,9 +37,12 @@ export type CompensationResult =
       year: number;
       status: RateTable['status'];
       monthly: Cents;
-      annual: Cents;
+      /** Monthly × 12. An ANNUALIZED figure, not a calendar-year total (rates change each December 1). */
+      annualized: Cents;
       lines: LineItem[];
       notes: string[];
+      /** Warnings about the official data itself (e.g. a known VA table anomaly used in this total). */
+      advisories: string[];
     }
   | { kind: 'unsupported'; year: number; reasons: string[] }
   | { kind: 'invalid'; errors: string[] };
@@ -135,9 +140,10 @@ export function calculateCompensation(h: Household, table: RateTable): Compensat
       year: table.year,
       status: table.status,
       monthly: cents,
-      annual: cents * 12,
+      annualized: cents * 12,
       lines: [{ label: `Basic rate at ${h.rating}%`, cents, source: `${h.rating}% rate` }],
       notes,
+      advisories: [],
     };
   }
 
@@ -182,13 +188,23 @@ export function calculateCompensation(h: Household, table: RateTable): Compensat
     });
   }
   const monthly = lines.reduce((sum, l) => sum + l.cents, 0);
+  const advisories: string[] = [];
+  const anomaly = table.status === 'official' ? findAnomaly(table.year, h.rating, rowKey) : undefined;
+  if (anomaly) {
+    advisories.push(
+      `VA’s published ${anomaly.year} table lists ${formatCents(anomaly.publishedCents)} for ${/^(8|11|18)/.test(String(anomaly.rating)) ? 'an' : 'a'} ${anomaly.rating}% rating “${anomaly.rowLabel}”. ` +
+        `That is ${formatCents(anomaly.publishedCents - anomaly.patternCents)} more than VA’s own pattern in every other household row would give (${formatCents(anomaly.patternCents)}), so it may be a VA error that VA later corrects. ` +
+        `VeteranPay shows the amount VA published; VA decides your actual payment.`,
+    );
+  }
   return {
     kind: 'ok',
     year: table.year,
     status: table.status,
     monthly,
-    annual: monthly * 12,
+    annualized: monthly * 12,
     lines,
     notes,
+    advisories,
   };
 }

@@ -4,21 +4,25 @@ import { RATES_2027 } from '../data/rates2027';
 import { RATES_2026 } from '../data/rates2026';
 import { HOUSEHOLD_RATINGS, type HouseholdRates } from '../data/types';
 import { calculateCompensation, type Household } from '../lib/compensation';
+import { dollarsToCents } from './snapshot';
+import { KNOWN_VA_ANOMALIES as SHARED_ANOMALIES } from '../data/anomalies';
 
 /**
- * Official 2027 table vs the evidence file (values read from the live VA page). This is NOT a byte-snapshot test (the sandbox cannot
- * reach va.gov); it proves the TypeScript data equals the evidence, and the structural checks catch
- * transcription slips.
+ * Official 2027 table vs the secondary transcribed record, plus structural checks. The PRIMARY byte-snapshot
+ * comparison (docs/evidence/va-veteran-rates-2027-retrieved-2026-12-02.html) is in official-snapshots.test.ts.
  */
-// Evidence = values read from the live VA page 2026-12-02 (0 mismatches); not a saved HTML copy.
 const evidence = readFileSync('docs/evidence/va-veteran-rates-2027-transcribed-2026-12-02.md', 'utf8');
-const toCents = (s: string) => Math.round(parseFloat(s.replace(/,/g, '')) * 100);
+// Exact string-to-cents conversion (no floating point).
+const toCents = (s: string) => dollarsToCents(s);
 const KEYS: (keyof HouseholdRates)[] = ['alone', 'spouse', 'spouse1p', 'spouse2p', 'p1', 'p2', 'child', 'childSpouse', 'childSpouse1p', 'childSpouse2p', 'child1p', 'child2p', 'additionalChildUnder18', 'additionalSchoolChild', 'spouseAidAndAttendance'];
 
-/** Cells that violate VA's own row structure but are reproduced exactly as VA published them. */
-const KNOWN_VA_ANOMALIES: { rating: number; key: keyof HouseholdRates; published: number; patternValue: number }[] = [
-  { rating: 80, key: 'p1', published: 238383, patternValue: 232383 },
-];
+/** Shared definition (src/data/anomalies.ts) — the same list drives the in-app advisory. */
+const KNOWN_VA_ANOMALIES = SHARED_ANOMALIES.filter((a) => a.year === 2027).map((a) => ({
+  rating: a.rating,
+  key: a.key,
+  published: a.publishedCents,
+  patternValue: a.patternCents,
+}));
 
 describe('RATES_2027 (official, effective 2026-12-01)', () => {
   const rows = evidence.split('\n').filter((l) => /^\| (Veteran|With|Each|Spouse)/.test(l)).map((l) => l.split('|').slice(1, -1).map((c) => c.trim()));

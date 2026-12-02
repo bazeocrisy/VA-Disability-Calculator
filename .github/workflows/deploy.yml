@@ -1,9 +1,13 @@
 name: Deploy to GitHub Pages
 
 # Release gate (CLAUDE.md): deployment is MANUAL ONLY, from `main` only, and only when
-# docs/audit.md contains exactly one valid approval record naming the reviewer entered here:
+# docs/audit.md contains exactly one valid approval record naming the reviewer entered here AND bound
+# to the exact content being deployed (audit finding VP-001):
 #
-#   APPROVED FOR RELEASE — Reviewer: <full name> — Date: YYYY-MM-DD
+#   APPROVED FOR RELEASE — Reviewer: <full name> — Date: YYYY-MM-DD — Source-SHA256: <release hash>
+#
+# The gate recomputes the release hash (scripts/release-hash.mjs: every tracked file except
+# docs/audit.md) from this checkout. Any change after approval → different hash → deploy refused.
 #
 # The rules are enforced by scripts/release-approval.mjs (unit-tested in
 # src/test/release-approval.test.ts). For a second, human gate, add required reviewers to the
@@ -38,7 +42,7 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      - name: Require a matching release approval
+      - name: Require a release approval bound to this exact content
         env:
           REVIEWER: ${{ inputs.reviewer }}
         run: node scripts/release-approval.mjs docs/audit.md "$REVIEWER"

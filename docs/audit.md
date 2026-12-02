@@ -119,7 +119,7 @@ Not priced (no verified VA rate rule captured in evidence yet). The calculator c
 | Check | Result |
 |---|---|
 | TypeScript (`tsc -b`, strict) | PASS — 0 errors |
-| Automated tests (`vitest run`) | PASS — 92 tests in 5 files; 0 React/console warnings |
+| Automated tests (`vitest run`) | PASS — 92 tests in 5 files (135 in 9 files after section 3); 0 React/console warnings |
 | Production build (`vite build`) | PASS — JS 187 kB (60 kB gzip), CSS 30 kB (6 kB gzip); fonts self-hosted |
 | GitHub Pages base | PASS — `base: '/VA-Disability-Calculator/'`; CI greps built `index.html` for it |
 | Responsive layout | PASS — 1440×900 desktop and iPhone 13: no horizontal overflow (`scrollWidth ≤ innerWidth`) |
@@ -154,19 +154,23 @@ No forms submit anywhere; no network requests after load (fonts bundled); no coo
 
 **.** Deployment stays blocked until a human reviewer records approval here.
 
+**Release status: NOT APPROVED.** Deployment stays blocked until a human reviewer records approval here.
+
 ### How to record approval (for the human reviewer only)
 
-1. Delete the bold release-status line above (the gate rejects any negated approval wording, so it must go).
-2. Add exactly one line, on its own, **not indented** (no leading spaces or tabs), outside any code block, in this exact form:
+An approval is bound to the exact content that was audited (finding VP-001). Any later change to any tracked file other than this one invalidates it automatically.
+
+1. Check out the exact commit you audited and run `npm ci && npm run release:hash`. Note the 64-character hash.
+2. Delete the bold release-status line above (the gate rejects any negated approval wording, so it must go).
+3. Add exactly one line, on its own, **not indented** (no leading spaces or tabs), outside any code block, in this exact form:
 
 ```text
-APPROVED FOR RELEASE — Reviewer: <your full name> — Date: YYYY-MM-DD
+APPROVED FOR RELEASE — Reviewer: <your full name> — Date: YYYY-MM-DD — Source-SHA256: <hash from step 1>
 ```
 
-3. Merge to `main`, then run **Actions → Deploy to GitHub Pages** from `main`, entering the same name.
+4. Commit only this file, merge to `main`, then run **Actions → Deploy to GitHub Pages** from `main`, entering the same name. The workflow recomputes the hash of what it is about to deploy and refuses if it differs from the approved hash.
 
 The example above is inside a code block, so it never counts as an approval.
-APPROVED FOR RELEASE — Reviewer: bazeocrisy — Date: 2026-11-18
 
 
 ## 2. December 2, 2026 update — official 2027 rates (branch `claude/official-2027-rates`)
@@ -183,4 +187,37 @@ Trigger: the Veterans' Compensation Cost-of-Living Adjustment Act of 2026 (H.R. 
 1. **80% / "1 parent (no spouse or children)" = $2,383.83 on the live VA page** (confirmed). It is $60.00 above VA's own row pattern ($2,323.83 expected), so it is probably a VA typo. Stored as published and pinned in `KNOWN_VA_ANOMALIES`. Decide whether to keep it, hold that case as unsupported, or contact VA.
 2. **Law citation:** signing date (2026-11-23) and public-law number are from secondary sources; confirm from govinfo.gov / congress.gov and set `COLA_LAW_2026.publicLawNumber`.
 3. SSA 3.6% remains confirmed only via the owner's reviewer (ssa.gov blocks the sandbox).
-4. **Release approval:** the record above (reviewer bazeocrisy, dated 2026-11-18) predates this change and was given for the earlier build with a projected 2027 column. This branch does not edit it. The deploy gate would still accept it; the reviewer should review this change and replace the record with a new date before deploying.
+4. **Release approval:** superseded by the remediation in section 3 (VP-001). The 2026-11-18 record was removed from this branch; legacy records without a Source-SHA256 are now rejected by the gate.
+
+## 3. December 2, 2026 — forensic remediation of PR #3 (VeteranPay-2027-Forensic-Remediation-v2)
+
+Instruction: the reviewing architect's remediation list for PR #3. The original eight-finding report was not available to this session; only VP-001 was named. Findings are therefore recorded by the architect's numbered remediation items (R1–R10), each with a correction and reproducible evidence. No approval was added, nothing was merged, nothing was deployed; the live site (main @ `ef4aded`) is untouched.
+
+| # | Finding / required action | Correction | Reproducible evidence |
+|---|---|---|---|
+| R1 | Official 2027 rates (PR #3) relied on a hand-transcribed record; no byte snapshot | Live VA.gov page saved as a byte snapshot (`va-veteran-rates-2027-retrieved-2026-12-02.html`, HTTP 200, sha256 `0930b084…f74ce`); all 122 cells verified by an independent parser; the transcription is kept as a secondary record and cross-checked | `src/test/official-snapshots.test.ts`; `src/test/evidence-manifest.test.ts`; independent Python parse in the remediation package (`audit/rate-cells`) — 122/122, 0 mismatches |
+| R2 | **VP-001 — stale approvals can authorize newer, unaudited content** (the 2026-11-18 record authorized the PR #2 deploy) | Approval records must now carry `Source-SHA256`, a deterministic SHA-256 over every tracked file except `docs/audit.md` (`scripts/release-hash.mjs`). The gate recomputes it for the commit being deployed; any later change → different hash → refused. Records without a hash (including 2026-11-18) are refused. The 2026-11-18 record was removed from this branch, which is back to awaiting approval | `src/test/release-approval.test.ts` (23 tests) incl. an end-to-end CLI test on a throwaway git repo: approve → change one digit of one rate → refused → revert → accepted → add a file → refused; legacy record refused. Mutation check: disabling the hash comparison makes 6 of these tests fail |
+| R3 | Subsequent code changes must invalidate earlier approvals | Same mechanism: content-bound, not time-bound. Editing only `docs/audit.md` (notes) does not change audited content; any other byte, file addition, removal or rename does. A stale record in the live audit fails `npm test` on purpose, forcing a reset | Hash tests (byte, CRLF, add, remove, rename, order-independence); live-audit invariant test |
+| R4 | Regression tests proving stale approvals cannot authorize deployment | Added; deploy.yml runs the checker before tests and build, from the same checkout | as R2/R3; workflow-structure test |
+| R5 | Legislative metadata | H.R. 8552 recorded as **Public Law 119-149, enacted November 23, 2026**; enrolled act text saved from govinfo.gov; UI cites the public law; companion S. 4487 marked superseded | `src/data/cola.ts` `COLA_LAW_2026`; `docs/evidence/HR8552-enrolled-retrieved-2026-12-02.{htm,pdf}`; `remediation.test.tsx` and `evidence-manifest.test.ts` (act text) |
+| R6 | VA rate anomaly advisory | `src/data/anomalies.ts` (single shared definition). The calculator keeps VA's published $2,383.83 for 2027 / 80% / one parent, no spouse or children, and shows a "VA rate table advisory" in that card and in the copied summary. Exactly 1 of 30,720 audited household scenarios carries it | `remediation.test.tsx`; screenshot `docs/screenshots/*-anomaly-advisory.png` |
+| R7 | Historical source corrections | 2026 rates are now VA's past rates: `RATES_2026.sourceUrl` → `…/veteran-rates/past-rates-2026/`; that page saved as a byte snapshot and verified 122/122 (values identical to the 2026-11-18 snapshot) | `official-snapshots.test.ts`; `docs/rate-sources.md` |
+| R8 | Verification metadata corrections | 2027 page "Last updated" corrected to December 2, 2026; result-card dates, Sources text and evidence notes corrected; the transcription's "build sandbox gets HTTP 403" note annotated (a later session retrieved the page directly); PR #3's floating-point `parseFloat × 100` cents conversion replaced by exact string parsing | `ui.test.tsx` (card metadata), `rates-2027.test.ts` |
+| R9 | Annualized compensation terminology | "per year" / "Annual" replaced by "annualized (monthly × 12)" in cards, breakdowns, COLA card and copied summary, plus a note that annualized amounts are not calendar-year totals; result field renamed `annualized` | `remediation.test.tsx` |
+| R10 | Missing federal regulation evidence for the combined-rating suite | Both eCFR snapshots pinned by sha256 in an evidence manifest; § 4.26 text (paragraphs (a)–(d), worked example) now tested directly; both snapshots re-fetched 2026-12-02 and **byte-identical** to eCFR's current text; § 4.25 version history saved (no amendment after 2018-04-24). A missing file now fails by name | `src/test/evidence-manifest.test.ts`; mutation check: moving the § 4.26 file aside fails "missing evidence file docs/evidence/ecfr-38cfr4.26-retrieved-2026-11-18.html" |
+
+Preserved: all 122 official 2027 cells (unchanged values, now byte-verified), the PR #2 SMC "not estimated here" label and prominent TDIU guidance (`remediation.test.tsx`).
+
+### Forensic self-audit (2026-12-02)
+
+| Area | Result |
+|---|---|
+| Official rates | 2027: 122/122 vs live-page snapshot. 2026: 122/122 vs the 2026-11-18 snapshot and 122/122 vs the past-rates-2026 snapshot |
+| Household scenarios | **30,720** (2 years × 8 ratings × spouse × spouse A&A × 0–2 parents × 0–15 minors × 0–9 school children): independent Python oracle reading only the saved VA pages vs the app engine — **0 mismatches**; 21,744 exact amounts (annualized = monthly × 12 in every one), 1,296 unsupported (school children only), 7,680 invalid (A&A without spouse) |
+| Combined ratings | 20,000 seeded random cases (1–7 conditions, 4,849 with a bilateral group, 2 where § 4.26(d) removal is more favorable) vs an independent oracle reading Table I from the eCFR snapshot and trying every removal — **0 mismatches**; plus 684/684 Table I cells in the suite |
+| SMC / TDIU / adult child | SMC and adult-child flags show no totals (both years, both viewports); TDIU guidance present; rating never changed by TDIU text |
+| Browser (desktop 1440×900, iPhone 13) | axe-core WCAG 2.0–2.2 A/AA: **0 violations in 16 scans** (8 states × 2 viewports); 0 console errors/warnings; no horizontal overflow; keyboard tab order and Arrow/Home/End tab navigation verified; reduced motion disables all animation |
+| Copy / print | Copy summary writes the expected text to the clipboard (verified by reading it back); print media hides header, hero, tabs, form and buttons and keeps both totals (PDF rendered) |
+| Money | Integer cents throughout; exact string parsing of VA amounts; annualized = monthly × 12 |
+| Release gate | 23 tests; mutation-checked; both legitimate repository states verified (see package) |
+| Build | `tsc` strict 0 errors; `vitest` **135/135**; `vite build` OK |

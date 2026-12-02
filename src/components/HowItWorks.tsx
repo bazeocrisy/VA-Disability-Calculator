@@ -44,7 +44,8 @@ export function HowItWorks() {
         <p>
           Each year VA increases compensation by the same percentage as Social Security’s cost-of-living adjustment,
           usually effective December 1 (paid starting in January). Social Security announced a 3.6% increase for 2027 on
-          October 14, 2026, and Congress passed the Veterans’ Compensation Cost-of-Living Adjustment Act of 2026 (H.R. 8552) to match it. VA.gov now shows official 2027 tables (effective December 1, 2026), and the 2027 numbers here are those published VA rates.
+          October 14, 2026, and Congress enacted the Veterans’ Compensation Cost-of-Living Adjustment Act of 2026 (H.R. 8552,
+          Public Law 119-149, signed November 23, 2026) to match it. VA.gov now shows official 2027 tables (effective December 1, 2026), and the 2027 numbers here are those published VA rates.
         </p>
       </article>
       <article className="info-card">

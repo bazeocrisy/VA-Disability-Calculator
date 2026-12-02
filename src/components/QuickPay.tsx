@@ -96,8 +96,8 @@ function ResultCard({ result, year }: { result: CompensationResult; year: 2026 |
       </header>
       <p className="result-card__meta">
         {year === 2026
-          ? 'Effective Dec 1, 2025 · VA.gov table verified Nov 18, 2026'
-          : `Effective Dec 1, 2026 · VA.gov page updated Dec 1, 2026, verified Dec 2, 2026 · ${formatPercentFromBasisPoints(COLA_2027.basisPoints)} COLA`}
+          ? 'Effective Dec 1, 2025 · now VA’s past rates · verified against VA.gov Dec 2, 2026'
+          : `Effective Dec 1, 2026 · verified against VA.gov Dec 2, 2026 · ${formatPercentFromBasisPoints(COLA_2027.basisPoints)} COLA`}
       </p>
       {result.kind === 'ok' ? (
         <>
@@ -107,8 +107,16 @@ function ResultCard({ result, year }: { result: CompensationResult; year: 2026 |
             <span className="result-card__per">/month</span>
           </p>
           <p className="result-card__annual">
-            {formatCents(result.annual)} <span>per year</span>
+            {formatCents(result.annualized)} <span>annualized (monthly × 12)</span>
           </p>
+          {result.advisories.length > 0 && (
+            <div className="alert alert--warn advisory" role="note">
+              <strong>VA rate table advisory</strong>
+              {result.advisories.map((a) => (
+                <p key={a}>{a}</p>
+              ))}
+            </div>
+          )}
           <details className="breakdown">
             <summary>Itemized breakdown</summary>
             <table>
@@ -138,8 +146,8 @@ function ResultCard({ result, year }: { result: CompensationResult; year: 2026 |
                   <td className="num">{formatCents(result.monthly)}</td>
                 </tr>
                 <tr>
-                  <th scope="row">Annual (× 12)</th>
-                  <td className="num">{formatCents(result.annual)}</td>
+                  <th scope="row">Annualized (monthly × 12)</th>
+                  <td className="num">{formatCents(result.annualized)}</td>
                 </tr>
               </tfoot>
             </table>
@@ -339,7 +347,7 @@ export function QuickPay({ household: h, onChange }: Props) {
                 <dd>{formatSignedCents(diffMonthly)}</dd>
               </div>
               <div>
-                <dt>Annual</dt>
+                <dt>Annualized (× 12)</dt>
                 <dd>{formatSignedCents(diffMonthly * 12)}</dd>
               </div>
               <div>
@@ -349,6 +357,11 @@ export function QuickPay({ household: h, onChange }: Props) {
             </dl>
           </article>
         )}
+
+        <p className="fineprint annualized-note">
+          <strong>Annualized</strong> amounts are the monthly amount × 12. They are not calendar-year totals, because VA’s
+          rates change every December 1.
+        </p>
 
         {r2026.kind === 'ok' && r2026.notes.length > 0 && (
           <ul className="notes">
@@ -361,8 +374,9 @@ export function QuickPay({ household: h, onChange }: Props) {
         <div className="projection-note" role="note">
           <strong>About 2027 figures:</strong> The Social Security Administration announced a{' '}
           {formatPercentFromBasisPoints(COLA_2027.basisPoints)} cost-of-living adjustment on October 14, 2026, and Congress enacted
-          the {COLA_LAW_2026.title} ({COLA_LAW_2026.bill}) to match it. The 2027 amounts shown are the rate tables on VA.gov, updated
-          December 1, 2026 (effective December 1, 2026), last verified {COLA_2027.lastVerified}. VA decides your exact payment.
+          the {COLA_LAW_2026.title} ({COLA_LAW_2026.bill}, Public Law {COLA_LAW_2026.publicLawNumber}, signed November 23, 2026) to
+          match it. The 2027 amounts shown are VA’s official rate tables (effective December 1, 2026), checked against VA.gov on{' '}
+          {COLA_2027.lastVerified}. VA decides your exact payment.
         </div>
 
         <div className="calc__actions no-print">

@@ -1,7 +1,9 @@
-# VA 2027 compensation rates — TRANSCRIBED evidence (not a byte snapshot)
+# VA 2027 compensation rates — TRANSCRIBED evidence (secondary record)
+
+> **Superseded as primary evidence on 2026-12-02** by the byte snapshot `va-veteran-rates-2027-retrieved-2026-12-02.html` (HTTP 200, sha256 `0930b084…f74ce`). `src/test/official-snapshots.test.ts` confirms every value below appears in that snapshot. The note below that the build sandbox receives HTTP 403 from va.gov was true for the session that wrote this file; a later session retrieved the page directly.
 
 - Source: https://www.va.gov/disability/compensation-rates/veteran-rates/
-- Page "Last updated": December 1, 2026. Both rate sections headed "Effective December 1, 2026".
+- Page "Last updated": December 1, 2026 when first read (the page showed December 2, 2026 at snapshot time). Both rate sections headed "Effective December 1, 2026".
 - First read 2026-12-02 via a text-extraction web-fetch tool (the build sandbox gets HTTP 403 from va.gov directly).
 - **Verified 2026-12-02 against the live page** in the owner's Chrome (Claude in Chrome): every one of the 122 cells below equals the
   value shown by the `va-table` elements on https://www.va.gov/disability/compensation-rates/veteran-rates/ (0 mismatches; the

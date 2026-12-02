@@ -1,17 +1,16 @@
 # Official rate provenance ledger
 
-## 2026 VA disability compensation rates — OFFICIAL
+## 2026 VA disability compensation rates — OFFICIAL (historical rate year since December 1, 2026)
 
 | Field | Value |
 |---|---|
-| Source URL | https://www.va.gov/disability/compensation-rates/veteran-rates/ |
-| Effective date (stated on page) | December 1, 2025 |
-| Page "Last updated" | November 2, 2026 |
-| Retrieved | 2026-11-18 (HTTP 200, 93,785 bytes) |
-| Saved snapshot | `docs/evidence/va-veteran-rates-2026-retrieved-2026-11-18.html` (sha256 `edf7b243d2ecedbfb9d1d5aed3728fcd36b18e6fe8707fdc90dab0029c0d9ffe`) |
+| Current source URL | https://www.va.gov/disability/compensation-rates/veteran-rates/past-rates-2026/ (VA moved the 2026 tables here when it published the 2027 tables) |
+| Original source URL | https://www.va.gov/disability/compensation-rates/veteran-rates/ (where the 2026 tables were current until December 1, 2026) |
+| Effective date (stated on both pages) | December 1, 2025 |
+| Snapshot 1 (original) | `docs/evidence/va-veteran-rates-2026-retrieved-2026-11-18.html` — retrieved 2026-11-18 (HTTP 200, 93,785 bytes); page "Last updated: November 2, 2026"; no 2027 table on the page at that time (sha256 `edf7b243d2ecedbfb9d1d5aed3728fcd36b18e6fe8707fdc90dab0029c0d9ffe`) |
+| Snapshot 2 (historical page) | `docs/evidence/va-veteran-rates-2026-past-rates-retrieved-2026-12-02.html` — retrieved 2026-12-02 (HTTP 200, 92,508 bytes); page "Last updated: December 2, 2026" (sha256 `a44fd8cbd0103e09e9886f9c86fe6143715eef9bf176a63ab4dab32740302f65`) |
 | Extraction | Cells parsed programmatically from the page's `<va-table>` / `<va-table-row>` markup (no manual retyping) into integer cents in `src/data/rates2026.ts` |
-| Verification | `src/test/rates-vs-snapshot.test.ts` re-parses the snapshot with an independent parser and asserts all **122** populated cells; the duplicated Spouse A&A rows in the no-children and with-children tables were confirmed identical |
-| 2027 table on page? | No. Page shows no "Effective December 1, 2026" table as of retrieval |
+| Verification | `src/test/rates-vs-snapshot.test.ts` (snapshot 1) and `src/test/official-snapshots.test.ts` (both snapshots) assert all **122** populated cells against each; the values are identical on both pages; the duplicated Spouse A&A rows were confirmed identical |
 
 ### Coverage matrix
 
@@ -54,26 +53,28 @@ No VA cell is missing; no value was estimated or interpolated.
 
 Cents = dollars × 100 exactly (e.g. $1,132.90 → 113290).
 
-## 2027 VA disability compensation rates — OFFICIAL (on VA.gov as of 2026-12-02)
+## 2027 VA disability compensation rates — OFFICIAL
 
 | Field | Value |
 |---|---|
 | Source URL | https://www.va.gov/disability/compensation-rates/veteran-rates/ |
-| Effective date (stated on page) | December 1, 2026 (both the 10%–20% and 30%–100% sections) |
-| Page "Last updated" | December 1, 2026 |
-| Retrieved / verified | 2026-12-02. First read through a text-extraction fetch tool (sandbox gets HTTP 403 from va.gov), then **compared cell-by-cell against the live page in the owner's Chrome: 0 mismatches** (all 122 cells; VA's worked example $2,452.55 also matches) |
-| Evidence | `docs/evidence/va-veteran-rates-2027-transcribed-2026-12-02.md` — values read from the live page (not a saved copy of the HTML) |
-| Verification | `src/test/rates-2027.test.ts` asserts all **122** populated cells in `src/data/rates2027.ts` equal the transcription, plus row-structure checks (a parent adds the same amount in every household row) |
-| Cross-check | Secondary report (recordinglaw.com, 2026-12-02) lists the same values for every cell it prints; all 120 household cells are above 2026 and within $3 of 2026 × 1.036, except the anomaly below |
-| **Known anomaly** | 80% "With 1 parent (no spouse or children)" is **$2,383.83 on the live VA page** (confirmed). Every other 2027 row implies one parent adds $146.00 at 80%, i.e. $2,323.83 (+$60.00); likely a VA typo. Stored **as published**; listed in `KNOWN_VA_ANOMALIES`. If VA corrects its page, update the cell and the evidence. |
+| Effective date (stated on page) | December 1, 2026 (all four rate sections) |
+| Page "Last updated" | December 2, 2026 at snapshot time (December 1, 2026 when first read earlier the same day) |
+| **Primary evidence (byte snapshot)** | `docs/evidence/va-veteran-rates-2027-retrieved-2026-12-02.html` — retrieved 2026-12-02 directly from VA.gov (HTTP 200, 95,074 bytes; sha256 `0930b08408a4d5a64e7646f1b2863e7ddddcbae876a55653241d775d70ef74ce`) |
+| Verification | `src/test/official-snapshots.test.ts` parses VA's `<va-table>` markup and asserts all **122** populated cells in `src/data/rates2027.ts` (**0 mismatches**), the repeated Aid and Attendance rows, VA's own worked example on the page (70% + spouse + 3 children under 18 + spouse A&A = **$2,452.55**, reproduced by the calculator), and the 80% anomaly value |
+| Secondary record | `docs/evidence/va-veteran-rates-2027-transcribed-2026-12-02.md` — values first read in the owner's browser; a test confirms all 122 values appear in the byte snapshot. Its note that the build environment received HTTP 403 from va.gov applied to the session that wrote it; the page was later retrieved directly |
+| Structure checks | `src/test/rates-2027.test.ts`: a parent adds the same amount in every household row (except the documented anomaly); every 2027 cell exceeds 2026; all cells within $3 of 2026 × 1.036 except the anomaly |
+| **Known VA anomaly** | 80% "With 1 parent (no spouse or children)" is **$2,383.83 as published by VA** (present in the byte snapshot). Every other 2027 row implies one parent adds $146.00 at 80%, i.e. **$2,323.83** (+$60.00). Stored **as published**; listed in `src/data/anomalies.ts`; the calculator shows an advisory to anyone whose household uses this cell. If VA corrects its page, update the cell, the snapshot and the advisory |
 
 ### Law and COLA
 
 | Item | Detail |
 |---|---|
-| SSA COLA | 3.6%, announced October 14, 2026 — https://www.ssa.gov/news/en/press/releases/2026-10-14.html (confirmed by owner's reviewer 2026-11-18; sandbox blocked by ssa.gov) |
-| Enacting law | H.R. 8552, Veterans' Compensation Cost-of-Living Adjustment Act of 2026. Introduced 2026-04-28 (text: govinfo.gov BILLS-119hr8552ih): effective Dec 1, 2026, increases §1114/§1115 amounts by the SSA percentage. **Signed November 23, 2026 — per secondary reports only** (recordinglaw.com, usmilitary.org, veteransadvantagefinancial.vet); public-law number reported as 119-149 by one site, **not confirmed**. Confirm from govinfo.gov / congress.gov. |
-| Earlier note | This file previously cited pending bill S. 4487 (same title, introduced 2026-05-11, `docs/evidence/S4487-introduced-2026-05-11.pdf`). |
+| SSA COLA | 3.6%, announced October 14, 2026 — https://www.ssa.gov/news/en/press/releases/2026-10-14.html (checked directly by the owner's independent reviewer on 2026-11-18; ssa.gov refuses automated downloads from the build environment, so no byte snapshot) |
+| Enacting law | **H.R. 8552, Veterans' Compensation Cost-of-Living Adjustment Act of 2026 — Public Law 119-149, enacted (signed) November 23, 2026.** Increases the §1114 and §1115(1) amounts (and clothing allowance and DIC) effective December 1, 2026 by the SSA percentage; VA must publish the amounts in the Federal Register. |
+| Law sources | Congress.gov bill page (status "Became Public Law No: 119-149", 11/23/2026): https://www.congress.gov/bill/119th-congress/house-bill/8552 · White House, "Congressional Bills H.R. 1550, H.R. 4930, and H.R. 8552 Signed into Law": https://www.whitehouse.gov/briefings-statements/2026/11/congressional-bills-h-r-1550-h-r-4930-and-h-r-8552-signed-into-law/ · Enrolled bill: https://www.govinfo.gov/app/details/BILLS-119hr8552enr |
+| How verified (2026-12-02) | **Act text (primary, byte snapshot):** enrolled bill from govinfo.gov — `docs/evidence/HR8552-enrolled-retrieved-2026-12-02.htm` and `.pdf` (title, Dec 1, 2026 effective date, §1114 / §1115(1) increases by the SSA percentage, Federal Register publication duty). **Public-law number and signing date:** official-domain sources congress.gov ("Became Public Law No: 119-149", 11/23/2026) and whitehouse.gov (signed November 23, 2026), confirmed through official search results; congress.gov and whitehouse.gov refuse automated downloads from the build environment, and govinfo.gov has not yet published the PLAW-119publ149 package (its link service returned HTTP 400 on 2026-12-02). Earlier secondary-source citations are superseded. |
+| Companion bill | S. 4487 (same title, introduced 2026-05-11, `docs/evidence/S4487-introduced-2026-05-11.pdf`) — superseded by the enacted House bill. |
 | Statute sets percentage, not dollars | VA computes and rounds the dollar amounts; VA's published cells differ from 2026 × 1.036 in 101 of 120 household cells (by up to $2.62, excluding the anomaly), so the former projection was **not** exact. |
 | Projection helper | `src/lib/projection.ts` is kept for future years before VA publishes; it is no longer used by the app. |
 
@@ -85,3 +86,4 @@ Cents = dollars × 100 exactly (e.g. $1,132.90 → 113290).
 | Table I | 76 rows (19–94) × 9 columns (10–90) = **684 cells**, parsed into `src/data/combinedRatingsTable.ts`; test asserts all 684 against the snapshot |
 | Formula equivalence | Every one of the 684 cells equals `round_half_up(a + b(100 − a)/100)`; used only for values outside the printed table (e.g. 10 with 10, bilateral values like 21) |
 | § 4.26 source | https://www.ecfr.gov/current/title-38/chapter-I/part-4/subpart-A/section-4.26 — `docs/evidence/ecfr-38cfr4.26-retrieved-2026-11-18.html` (as amended 88 FR 22917, Apr. 14, 2023, including paragraph (d) exception) |
+| Currency check (2026-12-02) | Both eCFR snapshots re-fetched from the eCFR renderer API: **byte-identical** to the 2026-11-18 copies. § 4.25 version history saved (`docs/evidence/ecfr-38cfr4.25-versions-retrieved-2026-12-02.json`): latest content version 2018-04-24. All regulation evidence is sha256-pinned in `src/test/evidence-manifest.test.ts` |

@@ -4,16 +4,18 @@ import type { RateTable } from './types';
  * OFFICIAL 2027 VA disability compensation rates (effective December 1, 2026).
  *
  * Source: https://www.va.gov/disability/compensation-rates/veteran-rates/
- * Page "Last updated: December 1, 2026"; both rate sections headed "Effective December 1, 2026".
- * Retrieved and verified 2026-12-02. Evidence: docs/evidence/va-veteran-rates-2027-transcribed-2026-12-02.md
+ * Both rate sections headed "Effective December 1, 2026". Page "Last updated: December 2, 2026".
  *
- * PROVENANCE: all 122 cells were compared programmatically against the live VA.gov page, read in the owner's
- * Chrome on 2026-12-02 (0 mismatches). There is still no byte-for-byte HTML snapshot (the build sandbox cannot
- * reach va.gov); the evidence file holds the values read from the live page.
+ * Evidence:
+ *  - PRIMARY: docs/evidence/va-veteran-rates-2027-retrieved-2026-12-02.html — byte snapshot of the live page,
+ *    retrieved 2026-12-02 (HTTP 200). src/test/official-snapshots.test.ts parses VA's <va-table> markup and
+ *    asserts all 122 populated cells (0 mismatches) and VA's worked example ($2,452.55).
+ *  - SECONDARY: docs/evidence/va-veteran-rates-2027-transcribed-2026-12-02.md — values first read from the
+ *    live page in the owner's browser; a test confirms every value appears in the byte snapshot.
  *
- * KNOWN ANOMALY (confirmed on the live page, kept exactly as published): 80% "With 1 parent (no spouse or
- * children)" is $2,383.83. Every other 2027 row implies one parent adds $146.00 at 80% ($2,323.83). This looks
- * like a VA typo; src/test/rates-2027.test.ts lists this cell in KNOWN_VA_ANOMALIES. Tell VA / re-check later.
+ * KNOWN VA ANOMALY (present in the snapshot, stored exactly as published): 80% "With 1 parent (no spouse or
+ * children)" is $2,383.83. Every other 2027 row implies one parent adds $146.00 at 80% ($2,323.83). See
+ * src/data/anomalies.ts; the calculator shows an advisory whenever this cell is used.
  *
  * All money values are INTEGER CENTS.
  */
@@ -22,7 +24,7 @@ export const RATES_2027: RateTable = {
   status: 'official',
   effectiveDate: '2026-12-01',
   sourceUrl: 'https://www.va.gov/disability/compensation-rates/veteran-rates/',
-  sourcePageLastUpdated: '2026-12-01',
+  sourcePageLastUpdated: '2026-12-02',
   retrievedDate: '2026-12-02',
   low: { 10: 18692, 20: 36950 },
   household: {

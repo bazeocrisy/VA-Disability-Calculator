@@ -1,0 +1,208 @@
+{
+ "desktop": {
+  "checks": {
+   "tabOrder": [
+    "Skip to calculators",
+    "VeteranPay home",
+    "Quick Pay",
+    "Combined Rating",
+    "How It Works",
+    "Sources",
+    "Calculate My VA Compensation",
+    "Calculate My Combined Rating",
+    "Quick Pay"
+   ],
+   "arrowRight": "Combined Rating",
+   "end": "Sources",
+   "home": "Quick Pay",
+   "selectedAfterHome": "Quick Pay",
+   "marriedTwoKids": [
+    "Monthly:\n$2,150.45/month",
+    "Monthly:\n$2,227.55/month"
+   ],
+   "copyStatus": "Summary copied to clipboard.",
+   "clipboard": [
+    "VeteranPay — VA compensation estimate",
+    "Rating: 70% · Spouse: yes · Children under 18: 2 · Children 18–23 in school: 0 · Dependent parents: 0",
+    "",
+    "2026 OFFICIAL (effective Dec 1, 2025): $2,150.45/month · $25,805.40 annualized (monthly × 12)",
+    "  - With 1 child and spouse (no parents): $2,074.45",
+    "  - Additional child under 18 × 1: $76.00"
+   ],
+   "printHidden": [
+    [
+     ".site-header",
+     "none"
+    ],
+    [
+     ".hero",
+     "none"
+    ],
+    [
+     ".tablist",
+     "none"
+    ],
+    [
+     ".calc__form",
+     "none"
+    ],
+    [
+     ".no-print",
+     "none"
+    ]
+   ],
+   "printShowsTotals": 2,
+   "anomalyAmounts": [
+    "Monthly:\n$2,242.15/month",
+    "Monthly:\n$2,383.83/month"
+   ],
+   "advisoryCount": 1,
+   "smcTotalsShown": 0,
+   "smcWarnings": 2,
+   "adultChildTotalsShown": 0,
+   "tdiuInline": "Granted TDIU? VA pays it at the 100% rate — choose 100% only if VA has granted it.",
+   "combinedDefault": "70%",
+   "overflow": false
+  },
+  "consoleIssues": [],
+  "axe": {
+   "home": {
+    "violations": [],
+    "passes": 33
+   },
+   "quickPay": {
+    "violations": [],
+    "passes": 33
+   },
+   "anomalyAdvisory": {
+    "violations": [],
+    "passes": 35
+   },
+   "smc": {
+    "violations": [],
+    "passes": 30
+   },
+   "adultChild": {
+    "violations": [],
+    "passes": 30
+   },
+   "combined": {
+    "violations": [],
+    "passes": 32
+   },
+   "howItWorks": {
+    "violations": [],
+    "passes": 30
+   },
+   "sources": {
+    "violations": [],
+    "passes": 28
+   }
+  }
+ },
+ "mobile": {
+  "checks": {
+   "tabOrder": [
+    "Skip to calculators",
+    "VeteranPay home",
+    "Calculate My VA Compensation",
+    "Calculate My Combined Rating",
+    "Quick Pay",
+    "VA Compensation CalculatorYour V",
+    "",
+    "",
+    ""
+   ],
+   "arrowRight": "Combined Rating",
+   "end": "Sources",
+   "home": "Quick Pay",
+   "selectedAfterHome": "Quick Pay",
+   "marriedTwoKids": [
+    "Monthly:\n$2,150.45/month",
+    "Monthly:\n$2,227.55/month"
+   ],
+   "copyStatus": "Summary copied to clipboard.",
+   "clipboard": [
+    "VeteranPay — VA compensation estimate",
+    "Rating: 70% · Spouse: yes · Children under 18: 2 · Children 18–23 in school: 0 · Dependent parents: 0",
+    "",
+    "2026 OFFICIAL (effective Dec 1, 2025): $2,150.45/month · $25,805.40 annualized (monthly × 12)",
+    "  - With 1 child and spouse (no parents): $2,074.45",
+    "  - Additional child under 18 × 1: $76.00"
+   ],
+   "printHidden": [
+    [
+     ".site-header",
+     "none"
+    ],
+    [
+     ".hero",
+     "none"
+    ],
+    [
+     ".tablist",
+     "none"
+    ],
+    [
+     ".calc__form",
+     "none"
+    ],
+    [
+     ".no-print",
+     "none"
+    ]
+   ],
+   "printShowsTotals": 2,
+   "anomalyAmounts": [
+    "Monthly:\n$2,242.15/month",
+    "Monthly:\n$2,383.83/month"
+   ],
+   "advisoryCount": 1,
+   "smcTotalsShown": 0,
+   "smcWarnings": 2,
+   "adultChildTotalsShown": 0,
+   "tdiuInline": "Granted TDIU? VA pays it at the 100% rate — choose 100% only if VA has granted it.",
+   "combinedDefault": "70%",
+   "overflow": false
+  },
+  "consoleIssues": [],
+  "axe": {
+   "home": {
+    "violations": [],
+    "passes": 31
+   },
+   "quickPay": {
+    "violations": [],
+    "passes": 31
+   },
+   "anomalyAdvisory": {
+    "violations": [],
+    "passes": 33
+   },
+   "smc": {
+    "violations": [],
+    "passes": 30
+   },
+   "adultChild": {
+    "violations": [],
+    "passes": 30
+   },
+   "combined": {
+    "violations": [],
+    "passes": 32
+   },
+   "howItWorks": {
+    "violations": [],
+    "passes": 28
+   },
+   "sources": {
+    "violations": [],
+    "passes": 28
+   }
+  }
+ },
+ "reducedMotionAnimations": [
+  "none",
+  "none"
+ ]
+}

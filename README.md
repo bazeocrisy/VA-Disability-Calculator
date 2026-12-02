@@ -40,7 +40,7 @@ React 18 + TypeScript + Vite + Vitest. Fonts are self-hosted (no third-party req
 
 ## Deploy
 
-`.github/workflows/deploy.yml` is **manual only**, runs only from `main`, and refuses to deploy unless `docs/audit.md` contains exactly one valid approval record matching the reviewer name entered (rules in `scripts/release-approval.mjs`; format in `docs/audit.md`). Enable GitHub Pages → Source: GitHub Actions.
+`.github/workflows/deploy.yml` is **manual only**, runs only from `main`, and deploys only if `docs/audit.md` holds exactly one approval record that names the reviewer entered **and** carries the `Source-SHA256` of the exact content being deployed (`npm run release:hash`). Any change after approval invalidates it (audit finding VP-001). Rules: `scripts/release-approval.mjs`, `scripts/release-hash.mjs`; format in `docs/audit.md`.
 
 ## Updating rates each year
 
