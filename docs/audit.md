@@ -157,16 +157,18 @@ No forms submit anywhere; no network requests after load (fonts bundled); no coo
 ### How to record approval (for the human reviewer only)
 
 1. Delete the bold release-status line above (the gate rejects any negated approval wording, so it must go).
-2. Add exactly one line, on its own, **not indented** (no leading spaces or tabs), outside any code block, in this exact form:
+2. Run `node scripts/release-approval.mjs --hash` on the exact commit you reviewed. Add exactly one line, on its own, **not indented** (no leading spaces or tabs), outside any code block, in this exact form, ending with that hash (an approval is only valid for the source it names — any later change to an audited file makes it stale):
 
 ```text
-APPROVED FOR RELEASE — Reviewer: <your full name> — Date: YYYY-MM-DD
+APPROVED FOR RELEASE — Reviewer: <your full name> — Date: YYYY-MM-DD — Source: sha256:<64 hex digits printed by: node scripts/release-approval.mjs --hash>
 ```
 
 3. Merge to `main`, then run **Actions → Deploy to GitHub Pages** from `main`, entering the same name.
 
 The example above is inside a code block, so it never counts as an approval.
 APPROVED FOR RELEASE — Reviewer: bazeocrisy — Date: 2026-11-18
+
+> **LEGACY record (2026-11-18), kept as history.** It names no source hash, so the deploy gate no longer accepts it (VP-001). It also predates the official 2027 rates, the anomaly advisory and the remediation below. The owner must replace it with a new record that ends in `— Source: sha256:<hash>` after reviewing the current source.
 
 
 ## 2. December 2, 2026 update — official 2027 rates (branch `claude/official-2027-rates`)

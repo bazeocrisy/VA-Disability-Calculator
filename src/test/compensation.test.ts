@@ -56,7 +56,7 @@ describe('VA worked examples (quoted on the VA.gov rates page)', () => {
     expect(r.kind).toBe('ok');
     if (r.kind === 'ok') {
       expect(r.monthly).toBe(236745);
-      expect(r.annual).toBe(236745 * 12);
+      expect(r.annualized).toBe(236745 * 12);
       expect(r.lines.map((l) => l.cents)).toEqual([207445, 15200, 14100]);
     }
   });
@@ -88,7 +88,7 @@ describe('every dependent permutation at 30–100% matches the official-page ora
                 expect(r.kind, JSON.stringify(h)).toBe('ok');
                 if (r.kind === 'ok') {
                   expect(r.monthly, JSON.stringify(h)).toBe(expected(h));
-                  expect(r.annual).toBe(r.monthly * 12);
+                  expect(r.annualized).toBe(r.monthly * 12);
                   expect(r.lines.reduce((s, l) => s + l.cents, 0)).toBe(r.monthly);
                 }
                 count++;

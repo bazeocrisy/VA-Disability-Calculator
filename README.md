@@ -45,5 +45,5 @@ React 18 + TypeScript + Vite + Vitest. Fonts are self-hosted (no third-party req
 ## Updating rates each year
 
 1. Save the new VA.gov page to `docs/evidence/`, regenerate `src/data/ratesYYYY.ts` from it, point the snapshot test at it.
-2. When VA publishes the projected year's table, replace the projection with the official table and remove the PROJECTED label.
+2. When VA publishes a new year's table, add it as an official table (never edit existing cells without new VA evidence), record the dates and URLs in `src/data/provenance.ts`, and re-run the independent matrix. The isolated projection helper (`src/lib/projection.ts`) exists only for building a clearly labeled estimate before VA publishes; nothing in the app uses it.
 3. Update `docs/rate-sources.md` and `docs/audit.md`.

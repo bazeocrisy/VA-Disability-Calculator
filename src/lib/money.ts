@@ -3,7 +3,7 @@ import type { Cents } from '../data/types';
 /**
  * Money rules
  * - All amounts are integer cents. Addition and multiplication by integers are exact.
- * - Annual amount = monthly cents × 12 (exact; no rounding).
+ * - Annualized amount = monthly cents × 12 (exact; no rounding). It is an illustration, not a guaranteed yearly payment.
  * - No rounding happens in the calculator: 2026 and 2027 amounts are VA's published cents, summed as integers.
  *   (applyBasisPoints remains for building a labeled PROJECTION for a future year before VA publishes.)
  */

@@ -4,10 +4,11 @@
 
 | Field | Value |
 |---|---|
-| Source URL | https://www.va.gov/disability/compensation-rates/veteran-rates/ |
+| Source URL (2026 archive) | https://www.va.gov/disability/compensation-rates/veteran-rates/past-rates-2026/ |
 | Effective date (stated on page) | December 1, 2025 |
-| Page "Last updated" | November 2, 2026 |
-| Retrieved | 2026-11-18 (HTTP 200, 93,785 bytes) |
+| Page "Last updated" | December 1, 2026 (live archive page, read 2026-12-02) |
+| Verified against the live archive page | 2026-12-02 — all 122 cells, 0 mismatches (`docs/evidence/va-live-readings-2026-12-02.json`) |
+| Original snapshot | 2026-11-18, taken from the then-current page https://www.va.gov/disability/compensation-rates/veteran-rates/ (HTTP 200, 93,785 bytes; page "Last updated" then November 2, 2026) |
 | Saved snapshot | `docs/evidence/va-veteran-rates-2026-retrieved-2026-11-18.html` (sha256 `edf7b243d2ecedbfb9d1d5aed3728fcd36b18e6fe8707fdc90dab0029c0d9ffe`) |
 | Extraction | Cells parsed programmatically from the page's `<va-table>` / `<va-table-row>` markup (no manual retyping) into integer cents in `src/data/rates2026.ts` |
 | Verification | `src/test/rates-vs-snapshot.test.ts` re-parses the snapshot with an independent parser and asserts all **122** populated cells; the duplicated Spouse A&A rows in the no-children and with-children tables were confirmed identical |
@@ -58,11 +59,11 @@ Cents = dollars × 100 exactly (e.g. $1,132.90 → 113290).
 
 | Field | Value |
 |---|---|
-| Source URL | https://www.va.gov/disability/compensation-rates/veteran-rates/ |
+| Source URL (current page) | https://www.va.gov/disability/compensation-rates/veteran-rates/ |
 | Effective date (stated on page) | December 1, 2026 (both the 10%–20% and 30%–100% sections) |
-| Page "Last updated" | December 1, 2026 |
+| Page "Last updated" | December 1, 2026 as displayed in Chrome (an automated text fetch reported December 2; unresolved, recorded in `docs/audit.md`) |
 | Retrieved / verified | 2026-12-02. First read through a text-extraction fetch tool (sandbox gets HTTP 403 from va.gov), then **compared cell-by-cell against the live page in the owner's Chrome: 0 mismatches** (all 122 cells; VA's worked example $2,452.55 also matches) |
-| Evidence | `docs/evidence/va-veteran-rates-2027-transcribed-2026-12-02.md` — values read from the live page (not a saved copy of the HTML) |
+| Evidence | `docs/evidence/va-live-readings-2026-12-02.json` (raw table text) and `docs/evidence/va-veteran-rates-2027-transcribed-2026-12-02.md` — values read from the live page (not a saved copy of the HTML) |
 | Verification | `src/test/rates-2027.test.ts` asserts all **122** populated cells in `src/data/rates2027.ts` equal the transcription, plus row-structure checks (a parent adds the same amount in every household row) |
 | Cross-check | Secondary report (recordinglaw.com, 2026-12-02) lists the same values for every cell it prints; all 120 household cells are above 2026 and within $3 of 2026 × 1.036, except the anomaly below |
 | **Known anomaly** | 80% "With 1 parent (no spouse or children)" is **$2,383.83 on the live VA page** (confirmed). Every other 2027 row implies one parent adds $146.00 at 80%, i.e. $2,323.83 (+$60.00); likely a VA typo. Stored **as published**; listed in `KNOWN_VA_ANOMALIES`. If VA corrects its page, update the cell and the evidence. |
@@ -71,11 +72,21 @@ Cents = dollars × 100 exactly (e.g. $1,132.90 → 113290).
 
 | Item | Detail |
 |---|---|
-| SSA COLA | 3.6%, announced October 14, 2026 — https://www.ssa.gov/news/en/press/releases/2026-10-14.html (confirmed by owner's reviewer 2026-11-18; sandbox blocked by ssa.gov) |
-| Enacting law | H.R. 8552, Veterans' Compensation Cost-of-Living Adjustment Act of 2026. Introduced 2026-04-28 (text: govinfo.gov BILLS-119hr8552ih): effective Dec 1, 2026, increases §1114/§1115 amounts by the SSA percentage. **Signed November 23, 2026 — per secondary reports only** (recordinglaw.com, usmilitary.org, veteransadvantagefinancial.vet); public-law number reported as 119-149 by one site, **not confirmed**. Confirm from govinfo.gov / congress.gov. |
+| SSA COLA | 3.6%, announced October 14, 2026 — https://www.ssa.gov/news/en/press/releases/2026-10-14.html (sandbox blocked by ssa.gov; confirmed by the reviewer 2026-11-18) |
+| Enacting law | **Public Law 119-149** (H.R. 8552), Veterans' Compensation Cost-of-Living Adjustment Act of 2026. **Signed November 23, 2026**; effective December 1, 2026; increases §1114/§1115 amounts by the SSA percentage. Primary sources: White House signing notice https://www.whitehouse.gov/briefings-statements/2026/11/congressional-bills-h-r-1550-h-r-4930-and-h-r-8552-signed-into-law/ ; GovInfo https://www.govinfo.gov/content/pkg/HOB-2026/html/HOB-2026-hr8552.htm (enrolled, Public Law 119-149, approved November 23, 2026); National Archives https://www.archives.gov/federal-register/laws/current.html (lists Public Law 119-149 = H.R. 8552). Also in `COLA_LAW_2026`, `src/data/provenance.ts`. Introduced 2026-04-28 (govinfo.gov BILLS-119hr8552ih). |
 | Earlier note | This file previously cited pending bill S. 4487 (same title, introduced 2026-05-11, `docs/evidence/S4487-introduced-2026-05-11.pdf`). |
 | Statute sets percentage, not dollars | VA computes and rounds the dollar amounts; VA's published cells differ from 2026 × 1.036 in 101 of 120 household cells (by up to $2.62, excluding the anomaly), so the former projection was **not** exact. |
-| Projection helper | `src/lib/projection.ts` is kept for future years before VA publishes; it is no longer used by the app. |
+| Projection helper | `src/lib/projection.ts` is kept for future years before VA publishes; no app module imports it (enforced by `src/test/provenance.test.ts`). |
+
+### Three different dates (do not conflate)
+
+| Kind | 2026 table | 2027 table |
+|---|---|---|
+| Rates effective | December 1, 2025 | December 1, 2026 |
+| VA page "Last updated" | December 1, 2026 | December 1, 2026 |
+| Checked by us against VA.gov | December 2, 2026 | December 2, 2026 |
+
+All three live in `src/data/provenance.ts`; the UI, summary, Sources page and tests read from there.
 
 ## 38 CFR §§ 4.25 and 4.26
 

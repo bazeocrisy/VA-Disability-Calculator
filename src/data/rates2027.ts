@@ -1,10 +1,11 @@
 import type { RateTable } from './types';
+import { RATE_SOURCES } from './provenance';
 
 /**
  * OFFICIAL 2027 VA disability compensation rates (effective December 1, 2026).
  *
  * Source: https://www.va.gov/disability/compensation-rates/veteran-rates/
- * Page "Last updated: December 1, 2026"; both rate sections headed "Effective December 1, 2026".
+ * Both rate sections headed "Effective December 1, 2026". All dates/URLs come from ./provenance.ts.
  * Retrieved and verified 2026-12-02. Evidence: docs/evidence/va-veteran-rates-2027-transcribed-2026-12-02.md
  *
  * PROVENANCE: all 122 cells were compared programmatically against the live VA.gov page, read in the owner's
@@ -20,10 +21,10 @@ import type { RateTable } from './types';
 export const RATES_2027: RateTable = {
   year: 2027,
   status: 'official',
-  effectiveDate: '2026-12-01',
-  sourceUrl: 'https://www.va.gov/disability/compensation-rates/veteran-rates/',
-  sourcePageLastUpdated: '2026-12-01',
-  retrievedDate: '2026-12-02',
+  effectiveDate: RATE_SOURCES[2027].effectiveDate,
+  sourceUrl: RATE_SOURCES[2027].sourceUrl,
+  sourcePageLastUpdated: RATE_SOURCES[2027].sourcePageLastUpdated,
+  retrievedDate: RATE_SOURCES[2027].verifiedDate,
   low: { 10: 18692, 20: 36950 },
   household: {
     30: {
