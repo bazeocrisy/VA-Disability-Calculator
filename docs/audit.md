@@ -167,3 +167,20 @@ APPROVED FOR RELEASE — Reviewer: <your full name> — Date: YYYY-MM-DD
 
 The example above is inside a code block, so it never counts as an approval.
 APPROVED FOR RELEASE — Reviewer: bazeocrisy — Date: 2026-11-18
+
+
+## 2. December 2, 2026 update — official 2027 rates (branch `claude/official-2027-rates`)
+
+Trigger: the Veterans' Compensation Cost-of-Living Adjustment Act of 2026 (H.R. 8552) was reported signed 2026-11-23 and VA published its 2027 tables on 2026-12-02. The calculator previously showed a PROJECTED 2027 column (2026 × 1.036).
+
+- **Change:** `src/data/rates2027.ts` (official, effective 2026-12-01) replaces the projection in Quick Pay, the summary text, Sources, How It Works and the intro; `src/data/cola.ts` marks VA tables published and records H.R. 8552.
+- **Tests:** `src/test/rates-2027.test.ts` (cell-for-cell vs. evidence, row structure, anomaly pinned, 10/20% invariance, example households); UI tests assert no "projected" wording remains. Full suite, typecheck and production build pass.
+- **Effect on users:** 101 of 120 household cells differ from the old projection (max $2.62 apart, excluding the anomaly), so previously displayed 2027 amounts were slightly wrong for most dependent households.
+
+### OPEN items before release (not done)
+
+1. **Evidence is a transcription, not a snapshot.** va.gov is unreachable from the build sandbox; the tables were read through a text-extraction tool. A human must compare all 122 cells against the live VA page (or save the page into `docs/evidence/` and point the test at it).
+2. **80% / 1 parent cell ($2,383.83)** is $60.00 off VA's own row pattern. Confirm it on the live page; if it is a VA typo, decide whether to keep the published figure or hold that cell as unsupported.
+3. **Law citation:** signing date (2026-11-23) and public-law number are from secondary sources; confirm from govinfo.gov / congress.gov and set `COLA_LAW_2026.publicLawNumber`.
+4. SSA 3.6% remains confirmed only via the owner's reviewer (ssa.gov blocks the sandbox).
+5. The deploy gate is unchanged: this audit contains no approval record and does not authorize release.

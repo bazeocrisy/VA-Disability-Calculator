@@ -42,12 +42,18 @@ describe('App', () => {
     expect(screen.queryByRole('img', { name: /Placeholder for hero artwork/i })).toBeNull();
   });
 
-  it('labels 2026 official and 2027 PROJECTED results with dates', () => {
+  it('labels both 2026 and 2027 results as official VA rates with dates, and nothing is PROJECTED', () => {
     render(<App />);
-    expect(screen.getByText('Official VA rate')).toBeTruthy();
-    expect(screen.getByText('PROJECTED')).toBeTruthy();
-    expect(screen.getByText(/not an official VA rate/)).toBeTruthy();
+    expect(screen.getAllByText('Official VA rate')).toHaveLength(2);
+    expect(screen.getByText('2027 Official')).toBeTruthy();
+    expect(screen.queryByText('PROJECTED')).toBeNull();
+    expect(document.body.textContent).not.toMatch(/projected|projection/i);
     expect(screen.getAllByText(/Nov 18, 2026|2026-11-18/).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/Dec 2, 2026|December 2, 2026|2026-12-02/).length).toBeGreaterThan(0);
+  });
+  it('2027 default 70% veteran-alone shows the official $1,873.55', () => {
+    render(<App />);
+    expect(screen.getAllByText('$1,873.55').length).toBeGreaterThan(0);
   });
 
   it('computes the default 70% veteran-alone amount and updates on input', () => {
@@ -94,12 +100,14 @@ describe('App', () => {
     expect(document.querySelectorAll('textarea, input[type="text"], input[type="file"], input[type="date"]').length).toBe(0);
   });
 
-  it('Sources explains the projection as 2026 rates × 1.036 (a 3.6% increase)', () => {
+  it('Sources lists 2027 as official VA rates effective Dec 1, 2026, and cites H.R. 8552', () => {
     render(<App />);
     fireEvent.click(screen.getByRole('tab', { name: 'Sources' }));
     const verify = document.querySelector('.verify-grid')!.textContent!.replace(/\s+/g, ' ');
-    expect(verify).toContain('2026 rates × 1.036 (a 3.6% increase)');
+    expect(verify).toContain('2027 VA rates');
+    expect(verify).toContain('Effective December 1, 2026');
     expect(verify).not.toMatch(/× 3\.6%/);
+    expect(document.body.textContent).toMatch(/H\.R\. 8552/);
   });
 
   it('renders without React warnings (incl. fetchpriority) and sets the hero image priority attribute', () => {

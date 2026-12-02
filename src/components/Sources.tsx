@@ -1,6 +1,6 @@
 import { RATES_2026 } from '../data/rates2026';
 import { COLA_2027 } from '../data/cola';
-import { formatMultiplier, formatPercentFromBasisPoints } from '../lib/money';
+import { formatPercentFromBasisPoints } from '../lib/money';
 
 const SOURCES = [
   {
@@ -24,7 +24,8 @@ const SOURCES = [
     links: [
       { href: COLA_2027.sourceUrl, label: 'SSA — Social Security Announces 3.6 Percent Benefit Increase for 2027 (Oct 14, 2026)' },
       { href: 'https://www.ssa.gov/news/en/cola/index.html', label: 'SSA — Cost-of-Living Adjustment (COLA) information' },
-      { href: 'https://www.congress.gov/bill/119th-congress/senate-bill/4487', label: 'Congress.gov — S. 4487, Veterans’ Compensation Cost-of-Living Adjustment Act of 2026' },
+      { href: 'https://www.congress.gov/bill/119th-congress/house-bill/8552', label: 'Congress.gov — H.R. 8552, Veterans’ Compensation Cost-of-Living Adjustment Act of 2026' },
+      { href: 'https://www.congress.gov/bill/119th-congress/senate-bill/4487', label: 'Congress.gov — S. 4487 (companion Senate bill, same title)' },
     ],
   },
 ];
@@ -42,12 +43,12 @@ export function Sources() {
           </p>
         </div>
         <div className="verify">
-          <span className="badge badge--projected">Projected</span>
-          <h3>2027 estimates</h3>
+          <span className="badge badge--official">Official</span>
+          <h3>2027 VA rates</h3>
           <p>
-            2026 rates × {formatMultiplier(COLA_2027.basisPoints)} (a {formatPercentFromBasisPoints(COLA_2027.basisPoints)}{' '}
-            increase), from the Social Security COLA announced October 14, 2026. VA had not published 2027 tables when
-            last verified on {COLA_2027.lastVerified}.
+            Effective December 1, 2026. VA applied the {formatPercentFromBasisPoints(COLA_2027.basisPoints)} cost-of-living
+            adjustment announced by Social Security on October 14, 2026 and published its 2027 tables on VA.gov (page
+            updated December 2, 2026). Last verified {COLA_2027.lastVerified}.
           </p>
         </div>
       </div>

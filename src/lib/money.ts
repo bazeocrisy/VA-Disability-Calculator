@@ -4,8 +4,8 @@ import type { Cents } from '../data/types';
  * Money rules
  * - All amounts are integer cents. Addition and multiplication by integers are exact.
  * - Annual amount = monthly cents × 12 (exact; no rounding).
- * - The only rounding anywhere is in the 2027 PROJECTION: each official 2026 cell is
- *   multiplied by (1 + COLA) using integer basis points and rounded half-up to the cent.
+ * - No rounding happens in the calculator: 2026 and 2027 amounts are VA's published cents, summed as integers.
+ *   (applyBasisPoints remains for building a labeled PROJECTION for a future year before VA publishes.)
  */
 export function assertCents(value: number): Cents {
   if (!Number.isSafeInteger(value)) throw new Error(`Not an integer cent amount: ${value}`);

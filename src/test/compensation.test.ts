@@ -184,11 +184,11 @@ describe('VA-recognized permanently incapable adult child (not yet supported)', 
 
 describe('2027 projection', () => {
   const p = projectRateTable(RATES_2026, COLA_2027);
-  it('is labeled projected and never official', () => {
+  it('projection helper still labels results projected and never official (VA 2027 is now published; helper kept for future years)', () => {
     expect(p.status).toBe('projected');
     expect(p.year).toBe(2027);
     expect(p.projection?.colaBasisPoints).toBe(360);
-    expect(COLA_2027.vaTablesPublished).toBe(false);
+    expect(COLA_2027.vaTablesPublished).toBe(true);
     const r = calculateCompensation({ ...base, rating: 100 }, p);
     expect(r.kind === 'ok' && r.status).toBe('projected');
   });

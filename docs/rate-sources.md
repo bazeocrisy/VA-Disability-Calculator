@@ -54,18 +54,28 @@ No VA cell is missing; no value was estimated or interpolated.
 
 Cents = dollars × 100 exactly (e.g. $1,132.90 → 113290).
 
-## 2027 — PROJECTED (not official)
+## 2027 VA disability compensation rates — OFFICIAL (published by VA 2026-12-02)
 
 | Field | Value |
 |---|---|
-| COLA | **3.6%** (360 basis points), Social Security COLA effective December 2026 / payable January 2027 |
-| SSA announcement | "Social Security Announces 3.6 Percent Benefit Increase for 2027", October 14, 2026 — https://www.ssa.gov/news/en/press/releases/2026-10-14.html |
-| How verified | (1) Official ssa.gov press release, fact sheet (https://www.ssa.gov/news/en/cola/factsheets/2027.html) and SSA OIG notices returned by web search on 2026-11-18, all stating 3.6%. (2) **Directly checked on SSA's official announcement page by the owner's independent reviewer (ChatGPT) on 2026-11-18 — confirms 3.6%.** The build container remains blocked by SSA's CDN (HTTP 403), so no byte snapshot is stored here. |
-| VA linkage | VA veteran-rates page: "We’re required by law to match the percentage of cost-of-living adjustments made to Social Security benefits." |
-| Legislation | S. 4487, Veterans' Compensation Cost-of-Living Adjustment Act of 2026 (introduced 2026-05-11; text saved at `docs/evidence/S4487-introduced-2026-05-11.pdf`): increases §1114 and §1115(1) amounts effective Dec 1, 2026 by the SSA percentage. Enactment status could not be confirmed (congress.gov status page blocked by bot protection). |
-| VA 2027 tables published? | **No** as of 2026-11-18 |
-| Projection method | Every official 2026 cell × 1.036 (a 3.6% increase), rounded half-up to the cent in integer math (`src/lib/projection.ts`); household rules then applied identically. |
-| Known deviation risk | VA derives several 30–90% dependent amounts from 100% amounts under 38 U.S.C. 1115 and may round them; published 2027 cells can differ from projections by small amounts. When VA publishes, replace the projection with an official `RATES_2027` table and a new snapshot. |
+| Source URL | https://www.va.gov/disability/compensation-rates/veteran-rates/ |
+| Effective date (stated on page) | December 1, 2026 (both the 10%–20% and 30%–100% sections) |
+| Page "Last updated" | December 2, 2026 |
+| Retrieved | 2026-12-02, through a text-extraction fetch tool (the build sandbox gets HTTP 403 from va.gov) |
+| Evidence | `docs/evidence/va-veteran-rates-2027-transcribed-2026-12-02.md` — a **transcription**, not a byte snapshot. **A human must compare it with the live page, or save the page into `docs/evidence/`, before release.** |
+| Verification | `src/test/rates-2027.test.ts` asserts all **122** populated cells in `src/data/rates2027.ts` equal the transcription, plus row-structure checks (a parent adds the same amount in every household row) |
+| Cross-check | Secondary report (recordinglaw.com, 2026-12-02) lists the same values for every cell it prints; all 120 household cells are above 2026 and within $3 of 2026 × 1.036, except the anomaly below |
+| **Known anomaly (confirm)** | 80% "With 1 parent (no spouse or children)" is published as **$2,383.83** (read twice). Every other 2027 row implies one parent adds $146.00 at 80%, i.e. $2,323.83 (+$60.00). Stored **as published**; listed in `KNOWN_VA_ANOMALIES`. If VA corrects its page, update the cell and the evidence. |
+
+### Law and COLA
+
+| Item | Detail |
+|---|---|
+| SSA COLA | 3.6%, announced October 14, 2026 — https://www.ssa.gov/news/en/press/releases/2026-10-14.html (confirmed by owner's reviewer 2026-11-18; sandbox blocked by ssa.gov) |
+| Enacting law | H.R. 8552, Veterans' Compensation Cost-of-Living Adjustment Act of 2026. Introduced 2026-04-28 (text: govinfo.gov BILLS-119hr8552ih): effective Dec 1, 2026, increases §1114/§1115 amounts by the SSA percentage. **Signed November 23, 2026 — per secondary reports only** (recordinglaw.com, usmilitary.org, veteransadvantagefinancial.vet); public-law number reported as 119-149 by one site, **not confirmed**. Confirm from govinfo.gov / congress.gov. |
+| Earlier note | This file previously cited pending bill S. 4487 (same title, introduced 2026-05-11, `docs/evidence/S4487-introduced-2026-05-11.pdf`). |
+| Statute sets percentage, not dollars | VA computes and rounds the dollar amounts; VA's published cells differ from 2026 × 1.036 in 101 of 120 household cells (by up to $2.62, excluding the anomaly), so the former projection was **not** exact. |
+| Projection helper | `src/lib/projection.ts` is kept for future years before VA publishes; it is no longer used by the app. |
 
 ## 38 CFR §§ 4.25 and 4.26
 

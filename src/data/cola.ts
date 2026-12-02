@@ -1,10 +1,11 @@
 /**
  * Cost-of-living adjustment (COLA) facts. Versioned data — no business logic.
  *
- * VA states it is required by law to match the Social Security COLA percentage. For December 1, 2026 the pending
- * bill S. 4487 (Veterans' Compensation Cost-of-Living Adjustment Act of 2026,
- * introduced 2026-05-11) ties the increase to the SSA percentage effective
- * December 1, 2026. See docs/rate-sources.md for the verification record.
+ * VA states it is required by law to match the Social Security COLA percentage. For December 1, 2026 the
+ * Veterans' Compensation Cost-of-Living Adjustment Act of 2026 (H.R. 8552) ties the increase to the SSA
+ * percentage. Secondary reports say it was signed November 23, 2026; the public-law number and a government
+ * source for the signing date are still to be confirmed (see docs/rate-sources.md).
+ * The companion Senate bill S. 4487 (introduced 2026-05-11) has the same title.
  */
 export interface ColaFact {
   /** Rate year the COLA produces (rates effective December 1 of the prior year). */
@@ -27,8 +28,8 @@ export const COLA_2027: ColaFact = {
   announcedBy: 'Social Security Administration',
   announcementDate: '2026-10-14',
   sourceUrl: 'https://www.ssa.gov/news/en/press/releases/2026-10-14.html',
-  lastVerified: '2026-11-18',
-  vaTablesPublished: false,
+  lastVerified: '2026-12-02',
+  vaTablesPublished: true,
 };
 
 /**
@@ -38,3 +39,12 @@ export const COLA_2027: ColaFact = {
  */
 export const VA_COLA_STATEMENT =
   'VA is required by law to match the percentage of cost-of-living adjustments made to Social Security benefits.';
+
+/** The enacting law. `publicLawNumber` stays null until confirmed from govinfo.gov / congress.gov. */
+export const COLA_LAW_2026 = {
+  title: "Veterans' Compensation Cost-of-Living Adjustment Act of 2026",
+  bill: 'H.R. 8552',
+  signedDate: '2026-11-23', // per secondary reports; not yet confirmed from a government source
+  publicLawNumber: null as string | null,
+  effectiveDate: '2026-12-01',
+};

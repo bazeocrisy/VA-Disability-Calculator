@@ -7,7 +7,7 @@ Independent, privacy-first VA compensation and combined-rating calculator.
 
 ## What it does
 
-- **Quick Pay** — official 2026 VA rates (effective Dec 1, 2025) and clearly labeled **projected** 2027 amounts (3.6% COLA) for ratings 10–100%, spouse, spouse Aid & Attendance, children under 18, children 18–23 in school, and 0–2 dependent parents. Monthly, annual, COLA difference, itemized breakdown, copy/print, reset.
+- **Quick Pay** — official 2026 VA rates (effective Dec 1, 2025) and official 2027 VA rates (effective Dec 1, 2026, 3.6% COLA) for ratings 10–100%, spouse, spouse Aid & Attendance, children under 18, children 18–23 in school, and 0–2 dependent parents. Monthly, annual, COLA difference, itemized breakdown, copy/print, reset.
 - **Combined Rating** — 38 CFR § 4.25 Table I combination with exact intermediate values and final nearest-10 rounding; § 4.26 bilateral factor for arms/legs including the paragraph (d) "most favorable" exception; step-by-step explanation.
 - **How It Works** and **Sources** — plain-language explanations and links to VA.gov, eCFR, and SSA.
 
@@ -17,10 +17,11 @@ Independent, privacy-first VA compensation and combined-rating calculator.
 |---|---|---|
 | Official rate data | `src/data/rates2026.ts` | Integer cents, parsed from VA.gov; 122 cells verified against saved page by test |
 | Table I | `src/data/combinedRatingsTable.ts` | 684 cells parsed from eCFR; verified by test |
-| COLA facts | `src/data/cola.ts` | Versioned, dated; 2027 marked not published by VA |
+| 2027 rates | `src/data/rates2027.ts` | Integer cents from VA.gov (published 2026-12-02); 122 cells tested against a transcribed evidence file — see docs/audit.md open items |
+| COLA facts | `src/data/cola.ts` | Versioned, dated; H.R. 8552 recorded |
 | Logic | `src/lib/*.ts` | No rates in logic; unsupported cases return warnings, never numbers |
 
-Money is integer cents. Annual = monthly × 12. The only rounding is the 2027 projection (half-up to the cent).
+Money is integer cents. Annual = monthly × 12. No rounding in the calculator; amounts are VA's published cents.
 Never inferred: TDIU, SMC. Unsupported (explicit warning, no totals): SMC amounts; households whose only children are 18–23 school children; an adult child VA recognized as permanently incapable of self-support (at 30%+).
 
 Evidence: [docs/rate-sources.md](docs/rate-sources.md) · [docs/audit.md](docs/audit.md) · [docs/evidence/](docs/evidence/) · hero art status: [docs/hero-artwork.md](docs/hero-artwork.md)

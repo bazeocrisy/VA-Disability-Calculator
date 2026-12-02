@@ -1,13 +1,11 @@
 import { useId, useMemo, useState } from 'react';
 import { RATES_2026 } from '../data/rates2026';
-import { COLA_2027 } from '../data/cola';
+import { RATES_2027 } from '../data/rates2027';
+import { COLA_2027, COLA_LAW_2026 } from '../data/cola';
 import { PAYABLE_RATINGS, type PayableRating } from '../data/types';
 import { calculateCompensation, MAX_CHILDREN, type CompensationResult, type Household } from '../lib/compensation';
-import { projectRateTable } from '../lib/projection';
-import { formatCents, formatMultiplier, formatPercentFromBasisPoints, formatSignedCents } from '../lib/money';
+import { formatCents, formatPercentFromBasisPoints, formatSignedCents } from '../lib/money';
 import { buildSummary } from '../lib/summary';
-
-export const RATES_2027_PROJECTED = projectRateTable(RATES_2026, COLA_2027);
 
 export const DEFAULT_HOUSEHOLD: Household = {
   rating: 70,
@@ -85,20 +83,21 @@ function Stepper({
   );
 }
 
-function ResultCard({ result, kind }: { result: CompensationResult; kind: 'official' | 'projected' }) {
-  const title = kind === 'official' ? '2026 Official' : '2027 Projected';
+function ResultCard({ result, year }: { result: CompensationResult; year: 2026 | 2027 }) {
+  const kind = `official-${year}`;
+  const title = `${year} Official`;
   return (
     <article className={`result-card result-card--${kind}`} aria-labelledby={`card-${kind}`}>
       <header className="result-card__head">
         <h3 id={`card-${kind}`} className="result-card__title">
           {title}
         </h3>
-        <span className={`badge badge--${kind}`}>{kind === 'official' ? 'Official VA rate' : 'PROJECTED'}</span>
+        <span className="badge badge--official">Official VA rate</span>
       </header>
       <p className="result-card__meta">
-        {kind === 'official'
+        {year === 2026
           ? 'Effective Dec 1, 2025 · VA.gov table verified Nov 18, 2026'
-          : `Estimate: 2026 rates × ${formatMultiplier(COLA_2027.basisPoints)} (a ${formatPercentFromBasisPoints(COLA_2027.basisPoints)} increase) · effective Dec 1, 2026 · not an official VA rate`}
+          : `Effective Dec 1, 2026 · VA.gov table published Dec 2, 2026 · ${formatPercentFromBasisPoints(COLA_2027.basisPoints)} COLA`}
       </p>
       {result.kind === 'ok' ? (
         <>
@@ -175,7 +174,7 @@ export function QuickPay({ household: h, onChange }: Props) {
     onChange({ ...h, ...patch });
   };
   const r2026 = useMemo(() => calculateCompensation(h, RATES_2026), [h]);
-  const r2027 = useMemo(() => calculateCompensation(h, RATES_2027_PROJECTED), [h]);
+  const r2027 = useMemo(() => calculateCompensation(h, RATES_2027), [h]);
   const both = r2026.kind === 'ok' && r2027.kind === 'ok';
   const diffMonthly = both ? r2027.monthly - r2026.monthly : 0;
   const lowRating = h.rating === 10 || h.rating === 20;
@@ -321,19 +320,19 @@ export function QuickPay({ household: h, onChange }: Props) {
           {r2026.kind === 'ok'
             ? `2026 official monthly amount ${formatCents(r2026.monthly)}.`
             : 'No estimate shown for this situation.'}
-          {r2027.kind === 'ok' ? ` 2027 projected monthly amount ${formatCents(r2027.monthly)}.` : ''}
+          {r2027.kind === 'ok' ? ` 2027 official monthly amount ${formatCents(r2027.monthly)}.` : ''}
         </p>
         <p className="tdiu-inline">
           <strong>Granted TDIU?</strong> VA pays it at the 100% rate — choose 100% only if VA has granted it.
         </p>
         <div className="result-grid">
-          <ResultCard result={r2026} kind="official" />
-          <ResultCard result={r2027} kind="projected" />
+          <ResultCard result={r2026} year={2026} />
+          <ResultCard result={r2027} year={2027} />
         </div>
 
         {both && (
           <article className="cola-card" aria-labelledby="cola-title">
-            <h3 id="cola-title">COLA difference (2027 projected − 2026 official)</h3>
+            <h3 id="cola-title">COLA difference (2027 official − 2026 official)</h3>
             <dl>
               <div>
                 <dt>Monthly</dt>
@@ -361,9 +360,9 @@ export function QuickPay({ household: h, onChange }: Props) {
 
         <div className="projection-note" role="note">
           <strong>About 2027 figures:</strong> The Social Security Administration announced a{' '}
-          {formatPercentFromBasisPoints(COLA_2027.basisPoints)} cost-of-living adjustment on October 14, 2026. VA is required by law
-          to match it, but as of {COLA_2027.lastVerified} VA had not yet published its 2027 rate tables. 2027 amounts are{' '}
-          <strong>projections</strong>, not official VA rates, and may differ slightly from what VA publishes.
+          {formatPercentFromBasisPoints(COLA_2027.basisPoints)} cost-of-living adjustment on October 14, 2026, and Congress enacted
+          the {COLA_LAW_2026.title} ({COLA_LAW_2026.bill}) to match it. The 2027 amounts shown are the rate tables VA published on
+          December 2, 2026 (effective December 1, 2026), last verified {COLA_2027.lastVerified}. VA decides your exact payment.
         </div>
 
         <div className="calc__actions no-print">
