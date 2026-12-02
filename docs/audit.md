@@ -180,9 +180,38 @@ Trigger: the Veterans' Compensation Cost-of-Living Adjustment Act of 2026 (H.R. 
 - **Tests:** `src/test/rates-2027.test.ts` (cell-for-cell vs. evidence, row structure, anomaly pinned, 10/20% invariance, example households); UI tests assert no "projected" wording remains. Full suite, typecheck and production build pass.
 - **Effect on users:** 101 of 120 household cells differ from the old projection (max $2.62 apart, excluding the anomaly), so previously displayed 2027 amounts were slightly wrong for most dependent households.
 
-### Open items (not done)
+### Open items
 
-1. **80% / "1 parent (no spouse or children)" = $2,383.83 on the live VA page** (confirmed). It is $60.00 above VA's own row pattern ($2,323.83 expected), so it is probably a VA typo. Stored as published and pinned in `KNOWN_VA_ANOMALIES`. Decide whether to keep it, hold that case as unsupported, or contact VA.
-2. **Law citation:** signing date (2026-11-23) and public-law number are from secondary sources; confirm from govinfo.gov / congress.gov and set `COLA_LAW_2026.publicLawNumber`.
-3. SSA 3.6% remains confirmed only via the owner's reviewer (ssa.gov blocks the sandbox).
-4. **Release approval:** the record above (reviewer bazeocrisy, dated 2026-11-18) predates this change and was given for the earlier build with a projected 2027 column. This branch does not edit it. The deploy gate would still accept it; the reviewer should review this change and replace the record with a new date before deploying.
+1. **80% / "1 parent (no spouse or children)" = $2,383.83 on VA's page.** Stored as published, pinned in `KNOWN_VA_ANOMALIES`, and shown with an accessible advisory (see section 3, VP-002). Only VA can say whether it is intended.
+2. ~~Law citation~~ — resolved in section 3 (VP-004): Public Law 119-149, signed November 23, 2026, from White House, GovInfo and National Archives pages.
+3. SSA 3.6% is still confirmed only via the reviewer (ssa.gov blocks the sandbox).
+4. **Release approval:** the owner's 2026-11-18 record is a legacy record with no source hash. The deploy gate now rejects it (VP-001). It is not edited or replaced here. Only the owner can record a new approval line that ends in `— Source: sha256:<hash>`.
+
+## 3. Forensic remediation (VP-001 … VP-008), branch `claude/official-2027-rates`
+
+Per-finding detail (problem, root cause, action, files, tests, evidence, status) is in `docs/findings-register.md`. Summary:
+
+| ID | Result |
+|---|---|
+| VP-001 | Approval is bound to a SHA-256 of the audited sources (`node scripts/release-approval.mjs --hash`); `docs/audit.md` is excluded so the record can be added. Legacy and stale records are rejected. CI prints the status; deploy enforces it. No approval was created by Claude. |
+| VP-002 | VA's $2,383.83 is kept. The advisory shows only for 80% + 1 parent (no spouse/children) in the 2027 table, in the UI (`role="alert"`), the copied summary and print. |
+| VP-003 | The authentic eCFR §4.25 and §4.26 files are in `docs/evidence/`. `audit/ecfr_oracle.py` re-extracts all 684 Table I cells from the saved HTML; the app matches every one. |
+| VP-004 | Public Law 119-149 (H.R. 8552), signed 2026-11-23, recorded in data, docs, Sources, How It Works and README. |
+| VP-005 | 2026 points to `.../past-rates-2026/`; 2027 to the current page. |
+| VP-006 | `src/data/provenance.ts` is the single source of effective, "Last updated" and verification dates. |
+| VP-007 | "annualized (monthly × 12)" everywhere, with a not-a-calendar-year-payment note. |
+| VP-008 | Projection styling and wording removed; `projection.ts` is isolated (no app import, enforced by test). |
+
+### Verification run (this remediation)
+
+- `audit/independent_oracle.py` builds 30,720 scenarios × 2 years from VA's raw table text only; `src/test/independent-matrix.test.ts` compares the engine on all 61,440 (exact cents; ok 21,960 / invalid 7,680 / unsupported 1,080 per year). VA's worked example = $2,452.55.
+- `audit/browser/browser-audit.mjs` (Chrome + axe, desktop 1280 / tablet 820 / mobile 390): 53 checks covering WCAG 2.2 AA scans on every tab, no horizontal overflow, keyboard focus, no third-party requests or browser storage, advisory visibility, copy summary, print.
+- Exact test counts and commands are in the handoff `logs/`.
+
+### Remaining limitations
+
+- There is no saved raw HTML of the VA 2027 page (the sandbox cannot reach va.gov); evidence is the values read from the live page (`docs/evidence/va-live-readings-2026-12-02.json`).
+- VA's "Last updated" read December 1 in Chrome and December 2 in a text fetch; unresolved, both recorded.
+- SSA's announcement was not reachable from the sandbox.
+- The anomaly remains VA-published.
+- Release stays pending until the independent architect verifies and the owner records a new approval.
