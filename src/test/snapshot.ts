@@ -18,11 +18,17 @@ const decode = (s: string) =>
     .replace(/\s+/g, ' ')
     .trim();
 
-export function loadVaSnapshot(): { tables: SnapshotTable[]; text: string } {
-  const html = readFileSync(
-    resolve(__dirname, '../../docs/evidence/va-veteran-rates-2026-retrieved-2026-11-18.html'),
-    'utf8',
-  );
+export const VA_SNAPSHOTS = {
+  /** Live veteran-rates page as of 2026-11-18 (2026 rates current). */
+  rates2026_original: 'va-veteran-rates-2026-retrieved-2026-11-18.html',
+  /** VA's past-rates-2026 page, byte snapshot retrieved 2026-12-02. */
+  rates2026_pastRates: 'va-veteran-rates-2026-past-rates-retrieved-2026-12-02.html',
+  /** Live veteran-rates page (official 2027 rates), byte snapshot retrieved 2026-12-02. */
+  rates2027: 'va-veteran-rates-2027-retrieved-2026-12-02.html',
+} as const;
+
+export function loadVaSnapshot(file: string = VA_SNAPSHOTS.rates2026_original): { tables: SnapshotTable[]; text: string } {
+  const html = readFileSync(resolve(__dirname, '../../docs/evidence', file), 'utf8');
   const tables: SnapshotTable[] = [];
   const tableRe = /<va-table table-title="([^"]*)"[^>]*>([\s\S]*?)<\/va-table>/g;
   for (const m of html.matchAll(tableRe)) {

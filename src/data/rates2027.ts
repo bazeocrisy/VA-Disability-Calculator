@@ -9,8 +9,9 @@ import { RATE_SOURCES } from './provenance';
  * Retrieved and verified 2026-12-02. Evidence: docs/evidence/va-veteran-rates-2027-transcribed-2026-12-02.md
  *
  * PROVENANCE: all 122 cells were compared programmatically against the live VA.gov page, read in the owner's
- * Chrome on 2026-12-02 (0 mismatches). There is still no byte-for-byte HTML snapshot (the build sandbox cannot
- * reach va.gov); the evidence file holds the values read from the live page.
+ * Chrome on 2026-12-02 (0 mismatches). A byte-for-byte HTML snapshot downloaded directly from VA.gov the same
+ * day (docs/evidence/va-veteran-rates-2027-retrieved-2026-12-02.html) is also verified cell-for-cell by
+ * src/test/official-snapshots.test.ts (122/122, plus VA's $2,452.55 worked example).
  *
  * KNOWN ANOMALY (confirmed on the live page, kept exactly as published): 80% "With 1 parent (no spouse or
  * children)" is $2,383.83. Every other 2027 row implies one parent adds $146.00 at 80% ($2,323.83). This looks

@@ -215,3 +215,13 @@ Per-finding detail (problem, root cause, action, files, tests, evidence, status)
 - SSA's announcement was not reachable from the sandbox.
 - The anomaly remains VA-published.
 - Release stays pending until the independent architect verifies and the owner records a new approval.
+
+### 3a. Evidence strengthening on PR #3 (second session, 2026-12-02)
+
+The remediation above was completed by one session; a second session, working from the same instructions, independently re-verified it and added primary evidence. The release gate and application design above are unchanged.
+
+- **Byte snapshots** downloaded directly from VA.gov: the 2027 rates page and the past-rates-2026 page. Every one of the 122 cells in each table matches (`src/test/official-snapshots.test.ts`), as does VA's $2,452.55 worked example.
+- **Enrolled H.R. 8552** text from govinfo.gov and the **eCFR § 4.25 version history** saved; both eCFR section snapshots re-fetched and byte-identical to the 2026-11-18 copies.
+- **Evidence manifest** (`src/test/evidence-manifest.test.ts`): every evidence file sha256-pinned; a missing file fails by name.
+- **Independent re-audit by the second session** (its own oracles, built only from the byte snapshots and the eCFR snapshot): 30,720 household scenarios (2 years × ratings 30–100 × spouse × spouse A&A × parents × 0–15 minors × 0–9 school children) — 0 mismatches; 20,000 seeded combined-rating cases including 4,849 bilateral and 2 § 4.26(d) cases — 0 mismatches; browser audit on desktop and iPhone — 0 axe violations in 16 scans, 0 console errors, copy and print verified.
+- Test suite: **179/179**.

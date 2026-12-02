@@ -62,9 +62,9 @@ Cents = dollars × 100 exactly (e.g. $1,132.90 → 113290).
 | Source URL (current page) | https://www.va.gov/disability/compensation-rates/veteran-rates/ |
 | Effective date (stated on page) | December 1, 2026 (both the 10%–20% and 30%–100% sections) |
 | Page "Last updated" | December 1, 2026 as displayed in Chrome (an automated text fetch reported December 2; unresolved, recorded in `docs/audit.md`) |
-| Retrieved / verified | 2026-12-02. First read through a text-extraction fetch tool (sandbox gets HTTP 403 from va.gov), then **compared cell-by-cell against the live page in the owner's Chrome: 0 mismatches** (all 122 cells; VA's worked example $2,452.55 also matches) |
-| Evidence | `docs/evidence/va-live-readings-2026-12-02.json` (raw table text) and `docs/evidence/va-veteran-rates-2027-transcribed-2026-12-02.md` — values read from the live page (not a saved copy of the HTML) |
-| Verification | `src/test/rates-2027.test.ts` asserts all **122** populated cells in `src/data/rates2027.ts` equal the transcription, plus row-structure checks (a parent adds the same amount in every household row) |
+| Retrieved / verified | 2026-12-02. First read through a text-extraction fetch tool (one session received HTTP 403 from va.gov; a later session downloaded the page directly — see Evidence), then **compared cell-by-cell against the live page in the owner's Chrome: 0 mismatches** (all 122 cells; VA's worked example $2,452.55 also matches) |
+| Evidence | **Byte snapshot:** `docs/evidence/va-veteran-rates-2027-retrieved-2026-12-02.html` — downloaded directly from VA.gov on 2026-12-02 (HTTP 200, 95,074 bytes, sha256 `0930b08408a4d5a64e7646f1b2863e7ddddcbae876a55653241d775d70ef74ce`); its "Last updated" line reads December 2, 2026. Also `docs/evidence/va-live-readings-2026-12-02.json` (raw table text read in Chrome) and `docs/evidence/va-veteran-rates-2027-transcribed-2026-12-02.md` |
+| Verification | `src/test/official-snapshots.test.ts` parses VA's `<va-table>` markup in the byte snapshot and asserts all **122** populated cells (0 mismatches), the repeated A&A rows, VA's $2,452.55 worked example and the 80% anomaly value; `src/test/rates-2027.test.ts` asserts the same cells against the transcription plus row-structure checks |
 | Cross-check | Secondary report (recordinglaw.com, 2026-12-02) lists the same values for every cell it prints; all 120 household cells are above 2026 and within $3 of 2026 × 1.036, except the anomaly below |
 | **Known anomaly** | 80% "With 1 parent (no spouse or children)" is **$2,383.83 on the live VA page** (confirmed). Every other 2027 row implies one parent adds $146.00 at 80%, i.e. $2,323.83 (+$60.00); likely a VA typo. Stored **as published**; listed in `KNOWN_VA_ANOMALIES`. If VA corrects its page, update the cell and the evidence. |
 
@@ -96,3 +96,14 @@ All three live in `src/data/provenance.ts`; the UI, summary, Sources page and te
 | Table I | 76 rows (19–94) × 9 columns (10–90) = **684 cells**, parsed into `src/data/combinedRatingsTable.ts`; test asserts all 684 against the snapshot |
 | Formula equivalence | Every one of the 684 cells equals `round_half_up(a + b(100 − a)/100)`; used only for values outside the printed table (e.g. 10 with 10, bilateral values like 21) |
 | § 4.26 source | https://www.ecfr.gov/current/title-38/chapter-I/part-4/subpart-A/section-4.26 — `docs/evidence/ecfr-38cfr4.26-retrieved-2026-11-18.html` (as amended 88 FR 22917, Apr. 14, 2023, including paragraph (d) exception) |
+
+## Byte snapshots added 2026-12-02 (evidence strengthening)
+
+| File | Source | sha256 | Verified by |
+|---|---|---|---|
+| `va-veteran-rates-2027-retrieved-2026-12-02.html` | https://www.va.gov/disability/compensation-rates/veteran-rates/ | `0930b084…f74ce` | `official-snapshots.test.ts` — 2027 table 122/122 |
+| `va-veteran-rates-2026-past-rates-retrieved-2026-12-02.html` | https://www.va.gov/disability/compensation-rates/veteran-rates/past-rates-2026/ | `a44fd8cb…02f65` | `official-snapshots.test.ts` — 2026 table 122/122, identical to the 2026-11-18 snapshot |
+| `HR8552-enrolled-retrieved-2026-12-02.htm` / `.pdf` | https://www.govinfo.gov/content/pkg/BILLS-119hr8552enr/ | `f1969871…a64a59` / `5db6326b…bc0806` | `evidence-manifest.test.ts` — title, Dec 1, 2026 effective date, §1114 / §1115(1), SSA percentage |
+| `ecfr-38cfr4.25-versions-retrieved-2026-12-02.json` | eCFR versioner API | `895c357f…222018` | `evidence-manifest.test.ts` — no § 4.25 amendment after 2018-04-24 |
+
+Both eCFR section snapshots were re-fetched on 2026-12-02 and are byte-identical to the 2026-11-18 copies. Every evidence file is sha256-pinned in `src/test/evidence-manifest.test.ts`; a missing or altered file fails by name.

@@ -17,3 +17,4 @@ Status values: **Remediated** = fixed and verified here; **Pending owner** = nee
 
 - 30,720 scenarios × 2 years, expected values from `audit/independent_oracle.py` (VA raw text only): ok 21,960 / invalid 7,680 / unsupported 1,080 each year; VA worked example $2,452.55.
 - Browser audit: 53/53 (desktop/tablet/mobile, axe WCAG 2.2 AA, keyboard, privacy, advisory, copy, print).
+- Byte-snapshot evidence (added on top of VP-003/VP-005/VP-006): VA.gov 2027 page and past-rates-2026 page downloaded directly on 2026-12-02 and verified 122/122 each (`src/test/official-snapshots.test.ts`); enrolled H.R. 8552 text and eCFR § 4.25 version history saved; all evidence files sha256-pinned with a by-name missing-file check (`src/test/evidence-manifest.test.ts`, mutation-checked by moving the § 4.26 snapshot aside). The byte snapshots read "Last updated: December 2, 2026"; the VP-006 note now records this alongside the Chrome reading.

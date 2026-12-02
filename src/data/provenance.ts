@@ -27,7 +27,7 @@ export interface RateSourceMeta {
 }
 
 const LAST_UPDATED_NOTE =
-  'A rendered-page read in Chrome (2026-12-02T21:22Z) shows "Last updated: December 1, 2026". A text-extraction fetch the same day, and the independent auditor, reported "December 2, 2026". Unresolved; the rates themselves matched in every reading.';
+  'A rendered-page read in Chrome (2026-12-02T21:22Z) shows "Last updated: December 1, 2026". A text-extraction fetch the same day, and the independent auditor, reported "December 2, 2026"; the byte snapshots downloaded directly from VA.gov on 2026-12-02 (docs/evidence/va-veteran-rates-2027-retrieved-2026-12-02.html and …-2026-past-rates-retrieved-2026-12-02.html) contain "Last updated: December 2, 2026". Unresolved (VA may serve different builds); the rates themselves matched in every reading and in both byte snapshots.';
 
 export const RATE_SOURCES: Record<2026 | 2027, RateSourceMeta> = {
   2026: {
@@ -40,6 +40,7 @@ export const RATE_SOURCES: Record<2026 | 2027, RateSourceMeta> = {
     evidence: [
       'docs/evidence/va-live-readings-2026-12-02.json',
       'docs/evidence/va-veteran-rates-2026-retrieved-2026-11-18.html',
+      'docs/evidence/va-veteran-rates-2026-past-rates-retrieved-2026-12-02.html',
     ],
   },
   2027: {
@@ -50,6 +51,7 @@ export const RATE_SOURCES: Record<2026 | 2027, RateSourceMeta> = {
     sourcePageLastUpdatedNote: LAST_UPDATED_NOTE,
     verifiedDate: '2026-12-02',
     evidence: [
+      'docs/evidence/va-veteran-rates-2027-retrieved-2026-12-02.html',
       'docs/evidence/va-live-readings-2026-12-02.json',
       'docs/evidence/va-veteran-rates-2027-transcribed-2026-12-02.md',
     ],
@@ -87,6 +89,8 @@ export const COLA_LAW_2026 = {
     { label: 'GovInfo — H.R. 8552 (Public Law 119-149)', url: 'https://www.govinfo.gov/content/pkg/HOB-2026/html/HOB-2026-hr8552.htm' },
     { label: 'National Archives — Public Laws (current Congress)', url: 'https://www.archives.gov/federal-register/laws/current.html' },
   ] as LawSource[],
+  /** Byte snapshots of the enrolled act text, downloaded from govinfo.gov on 2026-12-02. */
+  actTextEvidence: ['docs/evidence/HR8552-enrolled-retrieved-2026-12-02.htm', 'docs/evidence/HR8552-enrolled-retrieved-2026-12-02.pdf'],
 };
 
 export const SSA_COLA_ANNOUNCEMENT = {
