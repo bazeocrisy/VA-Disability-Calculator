@@ -49,7 +49,7 @@ describe('App', () => {
     expect(screen.queryByText('PROJECTED')).toBeNull();
     expect(document.body.textContent).not.toMatch(/projected|projection/i);
     expect(screen.getAllByText(/Nov 18, 2026|2026-11-18/).length).toBeGreaterThan(0);
-    expect(screen.getAllByText(/Dec 2, 2026|December 2, 2026|2026-12-02/).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/Dec 1, 2026|December 1, 2026|2026-12-0[12]/).length).toBeGreaterThan(0);
   });
   it('2027 default 70% veteran-alone shows the official $1,873.55', () => {
     render(<App />);

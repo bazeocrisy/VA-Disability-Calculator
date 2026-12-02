@@ -48,7 +48,7 @@ export function Sources() {
           <p>
             Effective December 1, 2026. VA applied the {formatPercentFromBasisPoints(COLA_2027.basisPoints)} cost-of-living
             adjustment announced by Social Security on October 14, 2026 and published its 2027 tables on VA.gov (page
-            updated December 2, 2026). Last verified {COLA_2027.lastVerified}.
+            updated December 1, 2026). Last verified {COLA_2027.lastVerified}.
           </p>
         </div>
       </div>

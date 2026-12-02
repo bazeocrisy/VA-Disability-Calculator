@@ -1,12 +1,15 @@
 # VA 2027 compensation rates — TRANSCRIBED evidence (not a byte snapshot)
 
 - Source: https://www.va.gov/disability/compensation-rates/veteran-rates/
-- Page "Last updated": December 2, 2026. Both rate sections headed "Effective December 1, 2026".
-- Retrieved: 2026-12-02 via a text-extraction web-fetch tool (the build sandbox gets HTTP 403 from va.gov directly).
-- **Limitation:** this file is a transcription of what the tool returned, not the saved HTML. A human must compare it with the live
-  page, or replace it with a real saved copy of the page, before release. See docs/audit.md.
-- The 80% "With 1 parent (no spouse or children)" value (2,383.83) was re-read from the page a second time and is reproduced as published.
-  It is $60.00 above the pattern in every other row (one parent adds $146.00 at 80%, which would give 2,323.83).
+- Page "Last updated": December 1, 2026. Both rate sections headed "Effective December 1, 2026".
+- First read 2026-12-02 via a text-extraction web-fetch tool (the build sandbox gets HTTP 403 from va.gov directly).
+- **Verified 2026-12-02 against the live page** in the owner's Chrome (Claude in Chrome): every one of the 122 cells below equals the
+  value shown by the `va-table` elements on https://www.va.gov/disability/compensation-rates/veteran-rates/ (0 mismatches; the
+  "with children" tables' repeated Aid and Attendance rows also match). VA's own worked example on the page (70% + spouse + 3 children
+  + spouse A&A = $2,452.55) matches the table values.
+- **Limitation:** this is a record of values read from the live page, not a saved copy of the page's HTML.
+- The 80% "With 1 parent (no spouse or children)" value (2,383.83) is **what the live page shows**. It is $60.00 above the pattern in
+  every other row (one parent adds $146.00 at 80%, which would give 2,323.83), so it may be a VA typo. Reproduced as published.
 
 Rows are `label | 30% | 40% | 50% | 60% | 70% | 80% | 90% | 100%` (VA splits them across 30–60% and 70–100% tables; merged here).
 

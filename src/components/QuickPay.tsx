@@ -97,7 +97,7 @@ function ResultCard({ result, year }: { result: CompensationResult; year: 2026 |
       <p className="result-card__meta">
         {year === 2026
           ? 'Effective Dec 1, 2025 · VA.gov table verified Nov 18, 2026'
-          : `Effective Dec 1, 2026 · VA.gov table published Dec 2, 2026 · ${formatPercentFromBasisPoints(COLA_2027.basisPoints)} COLA`}
+          : `Effective Dec 1, 2026 · VA.gov page updated Dec 1, 2026, verified Dec 2, 2026 · ${formatPercentFromBasisPoints(COLA_2027.basisPoints)} COLA`}
       </p>
       {result.kind === 'ok' ? (
         <>
@@ -361,8 +361,8 @@ export function QuickPay({ household: h, onChange }: Props) {
         <div className="projection-note" role="note">
           <strong>About 2027 figures:</strong> The Social Security Administration announced a{' '}
           {formatPercentFromBasisPoints(COLA_2027.basisPoints)} cost-of-living adjustment on October 14, 2026, and Congress enacted
-          the {COLA_LAW_2026.title} ({COLA_LAW_2026.bill}) to match it. The 2027 amounts shown are the rate tables VA published on
-          December 2, 2026 (effective December 1, 2026), last verified {COLA_2027.lastVerified}. VA decides your exact payment.
+          the {COLA_LAW_2026.title} ({COLA_LAW_2026.bill}) to match it. The 2027 amounts shown are the rate tables on VA.gov, updated
+          December 1, 2026 (effective December 1, 2026), last verified {COLA_2027.lastVerified}. VA decides your exact payment.
         </div>
 
         <div className="calc__actions no-print">

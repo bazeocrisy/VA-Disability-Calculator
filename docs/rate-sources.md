@@ -54,18 +54,18 @@ No VA cell is missing; no value was estimated or interpolated.
 
 Cents = dollars × 100 exactly (e.g. $1,132.90 → 113290).
 
-## 2027 VA disability compensation rates — OFFICIAL (published by VA 2026-12-02)
+## 2027 VA disability compensation rates — OFFICIAL (on VA.gov as of 2026-12-02)
 
 | Field | Value |
 |---|---|
 | Source URL | https://www.va.gov/disability/compensation-rates/veteran-rates/ |
 | Effective date (stated on page) | December 1, 2026 (both the 10%–20% and 30%–100% sections) |
-| Page "Last updated" | December 2, 2026 |
-| Retrieved | 2026-12-02, through a text-extraction fetch tool (the build sandbox gets HTTP 403 from va.gov) |
-| Evidence | `docs/evidence/va-veteran-rates-2027-transcribed-2026-12-02.md` — a **transcription**, not a byte snapshot. **A human must compare it with the live page, or save the page into `docs/evidence/`, before release.** |
+| Page "Last updated" | December 1, 2026 |
+| Retrieved / verified | 2026-12-02. First read through a text-extraction fetch tool (sandbox gets HTTP 403 from va.gov), then **compared cell-by-cell against the live page in the owner's Chrome: 0 mismatches** (all 122 cells; VA's worked example $2,452.55 also matches) |
+| Evidence | `docs/evidence/va-veteran-rates-2027-transcribed-2026-12-02.md` — values read from the live page (not a saved copy of the HTML) |
 | Verification | `src/test/rates-2027.test.ts` asserts all **122** populated cells in `src/data/rates2027.ts` equal the transcription, plus row-structure checks (a parent adds the same amount in every household row) |
 | Cross-check | Secondary report (recordinglaw.com, 2026-12-02) lists the same values for every cell it prints; all 120 household cells are above 2026 and within $3 of 2026 × 1.036, except the anomaly below |
-| **Known anomaly (confirm)** | 80% "With 1 parent (no spouse or children)" is published as **$2,383.83** (read twice). Every other 2027 row implies one parent adds $146.00 at 80%, i.e. $2,323.83 (+$60.00). Stored **as published**; listed in `KNOWN_VA_ANOMALIES`. If VA corrects its page, update the cell and the evidence. |
+| **Known anomaly** | 80% "With 1 parent (no spouse or children)" is **$2,383.83 on the live VA page** (confirmed). Every other 2027 row implies one parent adds $146.00 at 80%, i.e. $2,323.83 (+$60.00); likely a VA typo. Stored **as published**; listed in `KNOWN_VA_ANOMALIES`. If VA corrects its page, update the cell and the evidence. |
 
 ### Law and COLA
 

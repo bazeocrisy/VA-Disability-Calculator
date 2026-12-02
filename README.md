@@ -17,7 +17,7 @@ Independent, privacy-first VA compensation and combined-rating calculator.
 |---|---|---|
 | Official rate data | `src/data/rates2026.ts` | Integer cents, parsed from VA.gov; 122 cells verified against saved page by test |
 | Table I | `src/data/combinedRatingsTable.ts` | 684 cells parsed from eCFR; verified by test |
-| 2027 rates | `src/data/rates2027.ts` | Integer cents from VA.gov (published 2026-12-02); 122 cells tested against a transcribed evidence file — see docs/audit.md open items |
+| 2027 rates | `src/data/rates2027.ts` | Integer cents from VA.gov (VA.gov page updated 2026-12-01); 122 cells tested against an evidence file and verified against the live VA page on 2026-12-02 — see docs/audit.md |
 | COLA facts | `src/data/cola.ts` | Versioned, dated; H.R. 8552 recorded |
 | Logic | `src/lib/*.ts` | No rates in logic; unsupported cases return warnings, never numbers |
 

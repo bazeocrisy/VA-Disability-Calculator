@@ -6,10 +6,11 @@ import { HOUSEHOLD_RATINGS, type HouseholdRates } from '../data/types';
 import { calculateCompensation, type Household } from '../lib/compensation';
 
 /**
- * Official 2027 table vs the transcribed evidence file. This is NOT a byte-snapshot test (the sandbox cannot
- * reach va.gov); it proves the TypeScript data equals the transcription, and the structural checks catch
- * transcription slips. A human must still compare the evidence file with the live VA page.
+ * Official 2027 table vs the evidence file (values read from the live VA page). This is NOT a byte-snapshot test (the sandbox cannot
+ * reach va.gov); it proves the TypeScript data equals the evidence, and the structural checks catch
+ * transcription slips.
  */
+// Evidence = values read from the live VA page 2026-12-02 (0 mismatches); not a saved HTML copy.
 const evidence = readFileSync('docs/evidence/va-veteran-rates-2027-transcribed-2026-12-02.md', 'utf8');
 const toCents = (s: string) => Math.round(parseFloat(s.replace(/,/g, '')) * 100);
 const KEYS: (keyof HouseholdRates)[] = ['alone', 'spouse', 'spouse1p', 'spouse2p', 'p1', 'p2', 'child', 'childSpouse', 'childSpouse1p', 'childSpouse2p', 'child1p', 'child2p', 'additionalChildUnder18', 'additionalSchoolChild', 'spouseAidAndAttendance'];

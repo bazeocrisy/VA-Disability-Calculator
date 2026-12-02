@@ -27,7 +27,7 @@ export function buildSummary(h: Household, r2026: CompensationResult, r2027: Com
   }
   lines.push(
     '',
-    'Source: https://www.va.gov/disability/compensation-rates/veteran-rates/ (2026 tables verified 2026-11-18; 2027 tables published 2026-12-02).',
+    'Source: https://www.va.gov/disability/compensation-rates/veteran-rates/ (2026 tables verified 2026-11-18; 2027 tables on page updated 2026-12-01, verified 2026-12-02).',
     'Independent veteran resource. Not affiliated with the U.S. Department of Veterans Affairs.',
   );
   return lines.join('\n');

@@ -171,16 +171,16 @@ APPROVED FOR RELEASE — Reviewer: bazeocrisy — Date: 2026-11-18
 
 ## 2. December 2, 2026 update — official 2027 rates (branch `claude/official-2027-rates`)
 
-Trigger: the Veterans' Compensation Cost-of-Living Adjustment Act of 2026 (H.R. 8552) was reported signed 2026-11-23 and VA published its 2027 tables on 2026-12-02. The calculator previously showed a PROJECTED 2027 column (2026 × 1.036).
+Trigger: the Veterans' Compensation Cost-of-Living Adjustment Act of 2026 (H.R. 8552) was reported signed 2026-11-23 and VA.gov now shows official 2027 tables (page "Last updated: December 1, 2026"). The calculator previously showed a PROJECTED 2027 column (2026 × 1.036).
 
 - **Change:** `src/data/rates2027.ts` (official, effective 2026-12-01) replaces the projection in Quick Pay, the summary text, Sources, How It Works and the intro; `src/data/cola.ts` marks VA tables published and records H.R. 8552.
+- **Live-page verification (2026-12-02):** all 122 cells (10%/20% plus every 30–100% household row and added amount) were compared programmatically with the `va-table` values on the live VA.gov page, read in the owner's Chrome: **0 mismatches**. VA's worked example on the page (70% + spouse + 3 children + spouse A&A = $2,452.55) also matches. The sandbox still cannot reach va.gov, so there is no saved HTML copy; the evidence file records the values read from the live page.
 - **Tests:** `src/test/rates-2027.test.ts` (cell-for-cell vs. evidence, row structure, anomaly pinned, 10/20% invariance, example households); UI tests assert no "projected" wording remains. Full suite, typecheck and production build pass.
 - **Effect on users:** 101 of 120 household cells differ from the old projection (max $2.62 apart, excluding the anomaly), so previously displayed 2027 amounts were slightly wrong for most dependent households.
 
-### OPEN items before release (not done)
+### Open items (not done)
 
-1. **Evidence is a transcription, not a snapshot.** va.gov is unreachable from the build sandbox; the tables were read through a text-extraction tool. A human must compare all 122 cells against the live VA page (or save the page into `docs/evidence/` and point the test at it).
-2. **80% / 1 parent cell ($2,383.83)** is $60.00 off VA's own row pattern. Confirm it on the live page; if it is a VA typo, decide whether to keep the published figure or hold that cell as unsupported.
-3. **Law citation:** signing date (2026-11-23) and public-law number are from secondary sources; confirm from govinfo.gov / congress.gov and set `COLA_LAW_2026.publicLawNumber`.
-4. SSA 3.6% remains confirmed only via the owner's reviewer (ssa.gov blocks the sandbox).
-5. The deploy gate is unchanged: this audit contains no approval record and does not authorize release.
+1. **80% / "1 parent (no spouse or children)" = $2,383.83 on the live VA page** (confirmed). It is $60.00 above VA's own row pattern ($2,323.83 expected), so it is probably a VA typo. Stored as published and pinned in `KNOWN_VA_ANOMALIES`. Decide whether to keep it, hold that case as unsupported, or contact VA.
+2. **Law citation:** signing date (2026-11-23) and public-law number are from secondary sources; confirm from govinfo.gov / congress.gov and set `COLA_LAW_2026.publicLawNumber`.
+3. SSA 3.6% remains confirmed only via the owner's reviewer (ssa.gov blocks the sandbox).
+4. **Release approval:** the record above (reviewer bazeocrisy, dated 2026-11-18) predates this change and was given for the earlier build with a projected 2027 column. This branch does not edit it. The deploy gate would still accept it; the reviewer should review this change and replace the record with a new date before deploying.
