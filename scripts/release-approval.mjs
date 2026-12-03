@@ -16,9 +16,10 @@
  *
  * SOURCE BINDING (VP-001): a record is only valid for the exact audited source it was written for.
  * The record must end with " — Source: sha256:<64 hex>", the deterministic hash of the audited files
- * (see computeSourceHash: src/, public/, scripts/, .github/, docs/evidence/, docs/rate-sources.md, audit/,
- * index.html, package files, tsconfig*.json, vite.config.ts). docs/audit.md — the file that holds the
- * approval record — is deliberately NOT part of the hash, so writing the record can never change the hash
+ * (scripts/source-manifest.mjs: application source, required evidence, configuration, release controls and
+ * audit tooling; release/source-manifest.json lists them). Regenerated audit output (screenshots, logs,
+ * result files) and docs/audit.md — the file that holds the
+ * approval record — are deliberately NOT part of the hash, so writing the record can never change the hash
  * it names. Any change to an audited file changes the hash and invalidates earlier approvals. Records
  * without a Source (the pre-2026-12-02 format) are legacy and are never accepted.
  *
@@ -26,69 +27,16 @@
  *
  * Print the current hash with:  node scripts/release-approval.mjs --hash
  */
-import { createHash } from 'node:crypto';
-import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
-import { join } from 'node:path';
+import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { AUDITED_PATHS, computeSourceHash, verifyManifest, writeManifest } from './source-manifest.mjs';
+
+export { AUDITED_PATHS, computeSourceHash };
 
 const RECORD =
   /^APPROVED FOR RELEASE — Reviewer: (.+?) — Date: (\d{4}-\d{2}-\d{2})(?: — Source: (sha256:[0-9a-f]{64}))?$/;
 const HASH_FORMAT = /^sha256:[0-9a-f]{64}$/;
 
-/** Paths (relative to the repository root) whose content an approval covers. docs/audit.md is excluded on purpose. */
-export const AUDITED_PATHS = [
-  'src',
-  'public',
-  'scripts',
-  '.github',
-  'docs/evidence',
-  'docs/rate-sources.md',
-  'audit',
-  'index.html',
-  'package.json',
-  'package-lock.json',
-  'vite.config.ts',
-];
-const AUDITED_ROOT_PATTERNS = [/^tsconfig.*\.json$/];
-const SKIP_DIRS = new Set(['node_modules', 'dist', '.git']);
-const TEXT_FILE = /\.(ts|tsx|mts|mjs|js|json|md|html|css|yml|yaml|svg|txt|csv|py)$/i;
-
-function listFiles(root, rel, out) {
-  const abs = join(root, rel);
-  if (!existsSync(abs)) return;
-  const st = statSync(abs);
-  if (st.isFile()) {
-    out.push(rel.split('\\').join('/'));
-    return;
-  }
-  for (const name of readdirSync(abs).sort()) {
-    if (SKIP_DIRS.has(name) || name === '.DS_Store') continue;
-    listFiles(root, rel ? `${rel}/${name}` : name, out);
-  }
-}
-
-/**
- * Deterministic content hash of the audited source: SHA-256 over the sorted list of
- * "<posix path>\t<sha256 of file bytes>" lines. Text files have CRLF normalised to LF so a Windows checkout
- * hashes the same as Linux. Independent of timestamps, file modes and directory-walk order.
- * @param {string} root repository root
- * @returns {string} "sha256:<64 hex>"
- */
-export function computeSourceHash(root = process.cwd()) {
-  const files = [];
-  for (const p of AUDITED_PATHS) listFiles(root, p, files);
-  for (const name of readdirSync(root)) {
-    if (AUDITED_ROOT_PATTERNS.some((re) => re.test(name))) files.push(name);
-  }
-  const unique = [...new Set(files)].filter((f) => f !== 'docs/audit.md').sort();
-  const lines = unique.map((f) => {
-    let data = readFileSync(join(root, f));
-    if (TEXT_FILE.test(f)) data = Buffer.from(data.toString('utf8').replace(/\r\n/g, '\n'), 'utf8');
-    return `${f}\t${createHash('sha256').update(data).digest('hex')}`;
-  });
-  const digest = createHash('sha256').update(`veteranpay-source-v1\n${lines.join('\n')}\n`).digest('hex');
-  return `sha256:${digest}`;
-}
 const PLACEHOLDER = /[<>[\]{}]|\b(example|sample|placeholder|your name|reviewer name|name here|tbd|todo|n\/a|xxx|jane doe|john doe)\b/i;
 const NEGATION = [
   /\bnot\s+approved\b/i,
@@ -194,29 +142,76 @@ export function checkReleaseApproval(
   return { ok: true, reviewer: rec.name, date: rec.date, sourceHash: rec.source };
 }
 
+/**
+ * The source the gate approves: only usable when the committed manifest, the files on disk and the
+ * REQUIRED list all agree. Works in a Git checkout and in an unpacked ZIP (no Git involved).
+ * @returns {{ ok: true, hash: string } | { ok: false, reason: string, errors: string[] }}
+ */
+export function currentSource(root = process.cwd()) {
+  const v = verifyManifest(root);
+  if (v.ok) return { ok: true, hash: v.hash };
+  return {
+    ok: false,
+    errors: v.errors,
+    reason: `Source manifest verification failed (${v.errors.length} problem${v.errors.length === 1 ? '' : 's'}): ${v.errors.slice(0, 5).join('; ')}${v.errors.length > 5 ? '; …' : ''}`,
+  };
+}
+
 // CLI:
 //   node scripts/release-approval.mjs <path-to-audit.md> <reviewer>   (deploy gate: exit 1 unless approved for THIS source)
-//   node scripts/release-approval.mjs --hash                          (print the current source hash)
+//   node scripts/release-approval.mjs --hash                          (print the verified source hash; exit 1 if the manifest does not verify)
+//   node scripts/release-approval.mjs --verify-manifest               (list modified / missing / unexpected files; exit 1 on any)
+//   node scripts/release-approval.mjs --update-manifest               (developer action after an intentional change; NOT an approval)
 //   node scripts/release-approval.mjs --status <path-to-audit.md> [reviewer]  (CI notice; never fails)
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const args = process.argv.slice(2);
-  const hash = computeSourceHash(process.cwd());
-  if (args[0] === '--hash') {
-    console.log(hash);
+  const root = process.cwd();
+  if (args[0] === '--update-manifest') {
+    const r = writeManifest(root);
+    if (!r.ok) {
+      for (const e of r.errors) console.error(e);
+      process.exit(1);
+    }
+    console.log(`Wrote release/source-manifest.json (${r.manifest.fileCount} files). Source hash: ${r.manifest.hash}`);
+    console.log('This is not an approval. The owner records approval separately in docs/audit.md.');
+  } else if (args[0] === '--verify-manifest') {
+    const v = verifyManifest(root);
+    if (v.ok) console.log(`Manifest verified: ${v.fileCount} files. Source hash: ${v.hash}`);
+    else {
+      for (const e of v.errors) console.error(e);
+      process.exit(1);
+    }
+  } else if (args[0] === '--hash') {
+    const src = currentSource(root);
+    if (!src.ok) {
+      for (const e of src.errors) console.error(e);
+      process.exit(1);
+    }
+    console.log(src.hash);
   } else if (args[0] === '--status') {
     const [, file, reviewer] = args;
     const md = readFileSync(file, 'utf8');
-    const name = reviewer ?? /^APPROVED FOR RELEASE — Reviewer: (.+?) — Date:/m.exec(md.replace(/```[\s\S]*?```/g, ''))?.[1] ?? '';
-    const result = checkReleaseApproval(md, name, undefined, hash);
-    console.log(`Current audited source hash: ${hash}`);
-    console.log(
-      result.ok
-        ? `Release approval is current for ${result.reviewer} (${result.date}).`
-        : `Release approval is NOT current (deploys are blocked until fixed): ${result.reason}`,
-    );
+    const src = currentSource(root);
+    if (!src.ok) {
+      console.log(`Release approval is NOT current (deploys are blocked until fixed): ${src.reason}`);
+    } else {
+      const name = reviewer ?? /^APPROVED FOR RELEASE — Reviewer: (.+?) — Date:/m.exec(md.replace(/```[\s\S]*?```/g, ''))?.[1] ?? '';
+      const result = checkReleaseApproval(md, name, undefined, src.hash);
+      console.log(`Current audited source hash: ${src.hash}`);
+      console.log(
+        result.ok
+          ? `Release approval is current for ${result.reviewer} (${result.date}).`
+          : `Release approval is NOT current (deploys are blocked until fixed): ${result.reason}`,
+      );
+    }
   } else {
     const [file, reviewer] = args;
-    const result = checkReleaseApproval(readFileSync(file, 'utf8'), reviewer, undefined, hash);
+    const src = currentSource(root);
+    if (!src.ok) {
+      console.error(`::error::Release blocked — ${src.reason}`);
+      process.exit(1);
+    }
+    const result = checkReleaseApproval(readFileSync(file, 'utf8'), reviewer, undefined, src.hash);
     if (result.ok) {
       console.log(`Release approval verified: ${result.reviewer} on ${result.date} for source ${result.sourceHash}.`);
     } else {

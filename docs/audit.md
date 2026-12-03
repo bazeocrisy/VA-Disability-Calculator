@@ -173,7 +173,7 @@ APPROVED FOR RELEASE — Reviewer: bazeocrisy — Date: 2026-11-18
 
 ## 2. December 2, 2026 update — official 2027 rates (branch `claude/official-2027-rates`)
 
-Trigger: the Veterans' Compensation Cost-of-Living Adjustment Act of 2026 (H.R. 8552) was reported signed 2026-11-23 and VA.gov now shows official 2027 tables (page "Last updated: December 1, 2026"). The calculator previously showed a PROJECTED 2027 column (2026 × 1.036).
+Trigger: the Veterans' Compensation Cost-of-Living Adjustment Act of 2026 (H.R. 8552) was reported signed 2026-11-23 and VA.gov now shows official 2027 tables (Chrome showed "Last updated: December 1, 2026"; the saved byte snapshots show December 2, 2026 — see section 3b). The calculator previously showed a PROJECTED 2027 column (2026 × 1.036).
 
 - **Change:** `src/data/rates2027.ts` (official, effective 2026-12-01) replaces the projection in Quick Pay, the summary text, Sources, How It Works and the intro; `src/data/cola.ts` marks VA tables published and records H.R. 8552.
 - **Live-page verification (2026-12-02):** all 122 cells (10%/20% plus every 30–100% household row and added amount) were compared programmatically with the `va-table` values on the live VA.gov page, read in the owner's Chrome: **0 mismatches**. VA's worked example on the page (70% + spouse + 3 children + spouse A&A = $2,452.55) also matches. The sandbox still cannot reach va.gov, so there is no saved HTML copy; the evidence file records the values read from the live page.
@@ -211,7 +211,7 @@ Per-finding detail (problem, root cause, action, files, tests, evidence, status)
 ### Remaining limitations
 
 - There is no saved raw HTML of the VA 2027 page (the sandbox cannot reach va.gov); evidence is the values read from the live page (`docs/evidence/va-live-readings-2026-12-02.json`).
-- VA's "Last updated" read December 1 in Chrome and December 2 in a text fetch; unresolved, both recorded.
+- VA's "Last updated" read December 1 in Chrome and December 2 in a text fetch and the saved snapshots; resolved in section 3b in favour of the snapshots, Chrome reading preserved.
 - SSA's announcement was not reachable from the sandbox.
 - The anomaly remains VA-published.
 - Release stays pending until the independent architect verifies and the owner records a new approval.
@@ -225,3 +225,9 @@ The remediation above was completed by one session; a second session, working fr
 - **Evidence manifest** (`src/test/evidence-manifest.test.ts`): every evidence file sha256-pinned; a missing file fails by name.
 - **Independent re-audit by the second session** (its own oracles, built only from the byte snapshots and the eCFR snapshot): 30,720 household scenarios (2 years × ratings 30–100 × spouse × spouse A&A × parents × 0–15 minors × 0–9 school children) — 0 mismatches; 20,000 seeded combined-rating cases including 4,849 bilateral and 2 § 4.26(d) cases — 0 mismatches; browser audit on desktop and iPhone — 0 axe violations in 16 scans, 0 console errors, copy and print verified.
 - Test suite: **179/179**.
+
+### 3b. Final two corrections (2026-12-03)
+
+**Approval-hash reproducibility.** The earlier hash walked whatever was on disk, so an ignored `*.log` file changed it (the `fdb35f5a…` value quoted earlier was wrong for that reason). It is replaced by `release/source-manifest.json` and `scripts/source-manifest.mjs`: a committed list of covered files and SHA-256s (application source and tests, `public/`, release scripts and workflows, required evidence, configuration, audit tooling). The approval hash derives from that list. Verification (`node scripts/release-approval.mjs --verify-manifest` / `--hash`) uses only the file system, so it gives the same answer in a clean Git checkout and an unpacked ZIP. It reports modified, missing and unexpected files, a REQUIRED file that is absent or has been dropped from the manifest, symbolic links, and a manifest that disagrees with itself. Logs, screenshots, regenerated browser output and `docs/audit.md` do not change it. CI verifies the manifest on every PR; the deploy gate refuses to run if it does not verify. After an intentional change, `--update-manifest` rewrites the manifest (this is not an approval). Tests: `src/test/source-manifest.test.ts`.
+
+**VA "Last updated" metadata.** `sourcePageLastUpdated` is now **December 2, 2026** for both years, matching the saved byte snapshots. The Chrome observation of December 1, 2026 (2026-12-02T21:22Z) is preserved in `docs/evidence/va-live-readings-2026-12-02.json`, in `RATE_SOURCES[*].sourcePageLastUpdatedNote`, and here. Effective dates (Dec 1, 2025 / Dec 1, 2026) and our verification date (Dec 2, 2026) remain separately labelled. No rate, calculation or safeguard changed.

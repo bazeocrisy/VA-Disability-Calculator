@@ -40,15 +40,40 @@ describe('VP-005/006 centralized source metadata', () => {
     expect(RATE_SOURCES[2027].effectiveDate).toBe('2026-12-01');
     expect(RATE_SOURCES[2026].effectiveDate).toBe('2025-12-01');
   });
-  it('matches what the live VA pages displayed (evidence fixture)', () => {
-    for (const y of ['2026', '2027'] as const) {
-      const m = RATE_SOURCES[Number(y) as 2026 | 2027];
-      const page = evidence.pages[y];
-      expect(page.url).toBe(m.sourceUrl);
-      expect(page.lastUpdatedText).toBe(`Last updated: ${formatLongDate(m.sourcePageLastUpdated)}`);
-      for (const h of page.effectiveHeadings) expect(h).toBe(`Effective ${formatLongDate(m.effectiveDate)}`);
+  it('VA page "Last updated" matches the saved byte snapshots (December 2, 2026), not the Chrome observation', () => {
+    const snapshotFor = { 2026: 'va-veteran-rates-2026-past-rates-retrieved-2026-12-02.html', 2027: 'va-veteran-rates-2027-retrieved-2026-12-02.html' } as const;
+    for (const y of [2026, 2027] as const) {
+      const m = RATE_SOURCES[y];
+      const html = read(`docs/evidence/${snapshotFor[y]}`);
+      expect(m.evidence).toContain(`docs/evidence/${snapshotFor[y]}`);
+      const iso = /Last updated:(?:&nbsp;|\s|\u00a0)*<time dateTime="(\d{4}-\d{2}-\d{2})"/.exec(html)?.[1];
+      expect(iso, y + ' snapshot').toBe('2026-12-02');
+      expect(m.sourcePageLastUpdated).toBe(iso);
+      expect(formatLongDate(m.sourcePageLastUpdated)).toBe('December 2, 2026');
+      for (const h of html.match(/Effective [A-Z][a-z]+ \d+, \d{4}/g) ?? []) expect(h).toBe(`Effective ${formatLongDate(m.effectiveDate)}`);
+      expect(m.sourceUrl).toBe(evidence.pages[String(y)].url);
       expect(evidence.capturedAtUtc.slice(0, 10)).toBe(m.verifiedDate);
     }
+  });
+  it('keeps the three date kinds separate: effective, VA "Last updated", our verification', () => {
+    for (const y of [2026, 2027] as const) {
+      const m = RATE_SOURCES[y];
+      expect(new Set([m.effectiveDate, m.sourcePageLastUpdated]).size).toBe(2);
+      expect(m.effectiveDate).toBe(y === 2026 ? '2025-12-01' : '2026-12-01');
+      expect(m.verifiedDate).toBe('2026-12-02');
+    }
+  });
+  it('preserves the conflicting Chrome observation (December 1) as evidence and in the audit notes', () => {
+    for (const y of ['2026', '2027']) expect(evidence.pages[y].lastUpdatedText).toBe('Last updated: December 1, 2026');
+    for (const y of [2026, 2027] as const) {
+      const note = RATE_SOURCES[y].sourcePageLastUpdatedNote!;
+      expect(note).toContain('December 1, 2026');
+      expect(note).toContain('December 2, 2026');
+      expect(note).toMatch(/CONFLICTING OBSERVATION/);
+    }
+    const audit = read('docs/audit.md');
+    expect(audit).toMatch(/Chrome[^\n]*December 1, 2026/);
+    expect(audit).toMatch(/December 2, 2026/);
   });
   it('law metadata is complete and sourced to three primary government pages', () => {
     expect(COLA_LAW_2026).toMatchObject({ bill: 'H.R. 8552', publicLawNumber: '119-149', signedDate: '2026-11-23', effectiveDate: '2026-12-01' });

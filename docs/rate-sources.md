@@ -6,7 +6,7 @@
 |---|---|
 | Source URL (2026 archive) | https://www.va.gov/disability/compensation-rates/veteran-rates/past-rates-2026/ |
 | Effective date (stated on page) | December 1, 2025 |
-| Page "Last updated" | December 1, 2026 (live archive page, read 2026-12-02) |
+| Page "Last updated" | **December 2, 2026** (saved byte snapshot `va-veteran-rates-2026-past-rates-retrieved-2026-12-02.html`). Conflicting observation kept: a Chrome read of the live archive page on 2026-12-02 displayed December 1, 2026 |
 | Verified against the live archive page | 2026-12-02 — all 122 cells, 0 mismatches (`docs/evidence/va-live-readings-2026-12-02.json`) |
 | Original snapshot | 2026-11-18, taken from the then-current page https://www.va.gov/disability/compensation-rates/veteran-rates/ (HTTP 200, 93,785 bytes; page "Last updated" then November 2, 2026) |
 | Saved snapshot | `docs/evidence/va-veteran-rates-2026-retrieved-2026-11-18.html` (sha256 `edf7b243d2ecedbfb9d1d5aed3728fcd36b18e6fe8707fdc90dab0029c0d9ffe`) |
@@ -61,7 +61,7 @@ Cents = dollars × 100 exactly (e.g. $1,132.90 → 113290).
 |---|---|
 | Source URL (current page) | https://www.va.gov/disability/compensation-rates/veteran-rates/ |
 | Effective date (stated on page) | December 1, 2026 (both the 10%–20% and 30%–100% sections) |
-| Page "Last updated" | December 1, 2026 as displayed in Chrome (an automated text fetch reported December 2; unresolved, recorded in `docs/audit.md`) |
+| Page "Last updated" | **December 2, 2026** (saved byte snapshot `va-veteran-rates-2027-retrieved-2026-12-02.html`; also reported by a text fetch and the independent auditor). Conflicting observation kept in `docs/evidence/va-live-readings-2026-12-02.json` and `docs/audit.md`: a Chrome read at 2026-12-02T21:22Z displayed December 1, 2026 |
 | Retrieved / verified | 2026-12-02. First read through a text-extraction fetch tool (one session received HTTP 403 from va.gov; a later session downloaded the page directly — see Evidence), then **compared cell-by-cell against the live page in the owner's Chrome: 0 mismatches** (all 122 cells; VA's worked example $2,452.55 also matches) |
 | Evidence | **Byte snapshot:** `docs/evidence/va-veteran-rates-2027-retrieved-2026-12-02.html` — downloaded directly from VA.gov on 2026-12-02 (HTTP 200, 95,074 bytes, sha256 `0930b08408a4d5a64e7646f1b2863e7ddddcbae876a55653241d775d70ef74ce`); its "Last updated" line reads December 2, 2026. Also `docs/evidence/va-live-readings-2026-12-02.json` (raw table text read in Chrome) and `docs/evidence/va-veteran-rates-2027-transcribed-2026-12-02.md` |
 | Verification | `src/test/official-snapshots.test.ts` parses VA's `<va-table>` markup in the byte snapshot and asserts all **122** populated cells (0 mismatches), the repeated A&A rows, VA's $2,452.55 worked example and the 80% anomaly value; `src/test/rates-2027.test.ts` asserts the same cells against the transcription plus row-structure checks |
@@ -83,7 +83,7 @@ Cents = dollars × 100 exactly (e.g. $1,132.90 → 113290).
 | Kind | 2026 table | 2027 table |
 |---|---|---|
 | Rates effective | December 1, 2025 | December 1, 2026 |
-| VA page "Last updated" | December 1, 2026 | December 1, 2026 |
+| VA page "Last updated" (per saved snapshots) | December 2, 2026 | December 2, 2026 |
 | Checked by us against VA.gov | December 2, 2026 | December 2, 2026 |
 
 All three live in `src/data/provenance.ts`; the UI, summary, Sources page and tests read from there.
@@ -107,3 +107,7 @@ All three live in `src/data/provenance.ts`; the UI, summary, Sources page and te
 | `ecfr-38cfr4.25-versions-retrieved-2026-12-02.json` | eCFR versioner API | `895c357f…222018` | `evidence-manifest.test.ts` — no § 4.25 amendment after 2018-04-24 |
 
 Both eCFR section snapshots were re-fetched on 2026-12-02 and are byte-identical to the 2026-11-18 copies. Every evidence file is sha256-pinned in `src/test/evidence-manifest.test.ts`; a missing or altered file fails by name.
+
+## Release source manifest
+
+`release/source-manifest.json` lists every covered file (application source and tests, public assets, release scripts and workflows, required evidence, configuration, audit tooling) with its SHA-256; the source hash that a release approval names is derived from that list. Coverage rules, the REQUIRED file list and what is ignored (logs, screenshots, regenerated browser output, `docs/audit.md`) are documented at the top of `scripts/source-manifest.mjs`. Verify without Git: `node scripts/release-approval.mjs --verify-manifest`.

@@ -50,6 +50,6 @@ React 18 + TypeScript + Vite + Vitest. Fonts are self-hosted (no third-party req
 
 ## Release approval and audit reproduction
 
-- Deploys require a source-bound approval: `node scripts/release-approval.mjs --hash` prints the hash of the audited files; the owner records `APPROVED FOR RELEASE — Reviewer: <name> — Date: YYYY-MM-DD — Source: sha256:<hash>` in `docs/audit.md`. Any later change to audited files makes the record stale. Claude/CI never writes this line.
+- Deploys require a source-bound approval: `node scripts/release-approval.mjs --hash` prints the hash of the covered files listed in `release/source-manifest.json` (verified first; works in a Git checkout or an unpacked ZIP; logs and regenerated browser output never change it; `--verify-manifest` lists modified/missing/unexpected files; `--update-manifest` after an intentional change is not an approval); the owner records `APPROVED FOR RELEASE — Reviewer: <name> — Date: YYYY-MM-DD — Source: sha256:<hash>` in `docs/audit.md`. Any later change to audited files makes the record stale. Claude/CI never writes this line.
 - Independent checks: `python3 audit/independent_oracle.py` (30,720-scenario household matrix per year, from VA's raw table text), `python3 audit/ecfr_oracle.py` (eCFR Table I), and `node audit/browser/browser-audit.mjs` against `npx vite preview --port 4173 --base /VA-Disability-Calculator/` (Chrome + axe).
 - VA's 80% / 1-parent / no-spouse/children 2027 figure ($2,383.83) is kept as published and shown with an advisory; see `docs/findings-register.md`.

@@ -111,8 +111,8 @@ describe('App', () => {
       Object.fromEntries([...v.querySelectorAll('.verify__dates div')].map((d) => [d.querySelector('dt')!.textContent, d.querySelector('dd')!.textContent])),
     );
     expect(dates).toEqual([
-      { 'Rates effective': 'December 1, 2025', 'VA page “Last updated”': 'December 1, 2026', 'Checked by us against VA.gov': 'December 2, 2026' },
-      { 'Rates effective': 'December 1, 2026', 'VA page “Last updated”': 'December 1, 2026', 'Checked by us against VA.gov': 'December 2, 2026' },
+      { 'Rates effective': 'December 1, 2025', 'VA page “Last updated”': 'December 2, 2026', 'Checked by us against VA.gov': 'December 2, 2026' },
+      { 'Rates effective': 'December 1, 2026', 'VA page “Last updated”': 'December 2, 2026', 'Checked by us against VA.gov': 'December 2, 2026' },
     ]);
     expect(verify).toContain('Public Law 119-149 (H.R. 8552), signed November 23, 2026');
     expect(verify).not.toMatch(/× 3\.6%/);

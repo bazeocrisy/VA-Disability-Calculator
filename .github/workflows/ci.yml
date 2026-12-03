@@ -26,5 +26,7 @@ jobs:
         run: npm run build
       - name: Check GitHub Pages base path
         run: grep -q '/VA-Disability-Calculator/assets/' dist/index.html
+      - name: Verify release source manifest (fails on modified, missing or unexpected covered files)
+        run: node scripts/release-approval.mjs --verify-manifest
       - name: Release approval status (informational; deploys re-check this and fail if stale)
         run: node scripts/release-approval.mjs --status docs/audit.md

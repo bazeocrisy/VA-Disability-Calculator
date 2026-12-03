@@ -337,12 +337,14 @@ describe('deploy workflow', () => {
   });
   it('the deploy gate recomputes the source hash at deploy time (the script hashes the checked-out files)', () => {
     const script = readFileSync(resolve(ROOT, 'scripts/release-approval.mjs'), 'utf8');
-    expect(script).toContain('computeSourceHash(process.cwd())');
-    expect(script).toContain('checkReleaseApproval(readFileSync(file, \'utf8\'), reviewer, undefined, hash)');
+    expect(script).toContain('const root = process.cwd();');
+    expect(script).toContain('currentSource(root)'); // verifies the manifest against the files before any hash is trusted
+    expect(script).toContain("checkReleaseApproval(readFileSync(file, 'utf8'), reviewer, undefined, src.hash)");
   });
   it('CI runs the full test suite (including these gate tests) and prints the approval status without failing PRs', () => {
     const ci = readFileSync(resolve(ROOT, '.github/workflows/ci.yml'), 'utf8');
     expect(ci).toContain('npm test');
+    expect(ci).toContain('node scripts/release-approval.mjs --verify-manifest');
     expect(ci).toContain('node scripts/release-approval.mjs --status docs/audit.md');
   });
 });

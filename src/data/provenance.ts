@@ -5,7 +5,7 @@
  *
  * Three different dates are kept apart on purpose:
  *   effectiveDate         — when VA's rates take effect (VA's "Effective …" heading).
- *   sourcePageLastUpdated — the "Last updated" line VA prints at the bottom of its page, as last observed.
+ *   sourcePageLastUpdated — the "Last updated" line VA prints at the bottom of its page (per the saved snapshots).
  *   verifiedDate          — when WE last compared every cell against the live VA page.
  */
 export type ISODate = `${number}-${number}-${number}`;
@@ -16,7 +16,7 @@ export interface RateSourceMeta {
   effectiveDate: ISODate;
   /** The VA page that is authoritative for THIS year's tables. */
   sourceUrl: string;
-  /** VA's own "Last updated" line, as observed in a browser on `verifiedDate`. Not the same as effectiveDate. */
+  /** VA's own "Last updated" line, as printed in the saved byte snapshots of the page. Not the same as effectiveDate or verifiedDate. */
   sourcePageLastUpdated: ISODate;
   /** Observed discrepancies in that line between readers; kept for the audit trail. */
   sourcePageLastUpdatedNote?: string;
@@ -27,14 +27,14 @@ export interface RateSourceMeta {
 }
 
 const LAST_UPDATED_NOTE =
-  'A rendered-page read in Chrome (2026-12-02T21:22Z) shows "Last updated: December 1, 2026". A text-extraction fetch the same day, and the independent auditor, reported "December 2, 2026"; the byte snapshots downloaded directly from VA.gov on 2026-12-02 (docs/evidence/va-veteran-rates-2027-retrieved-2026-12-02.html and …-2026-past-rates-retrieved-2026-12-02.html) contain "Last updated: December 2, 2026". Unresolved (VA may serve different builds); the rates themselves matched in every reading and in both byte snapshots.';
+  'Dated from the saved byte snapshots downloaded directly from VA.gov on 2026-12-02 (docs/evidence/va-veteran-rates-2027-retrieved-2026-12-02.html and …-2026-past-rates-retrieved-2026-12-02.html), which both contain "Last updated: December 2, 2026". CONFLICTING OBSERVATION, kept for the audit trail: a rendered-page read in Chrome at 2026-12-02T21:22Z displayed "Last updated: December 1, 2026" (docs/evidence/va-live-readings-2026-12-02.json); VA may serve different page builds. The rate tables were identical in every reading.';
 
 export const RATE_SOURCES: Record<2026 | 2027, RateSourceMeta> = {
   2026: {
     year: 2026,
     effectiveDate: '2025-12-01',
     sourceUrl: 'https://www.va.gov/disability/compensation-rates/veteran-rates/past-rates-2026/',
-    sourcePageLastUpdated: '2026-12-01',
+    sourcePageLastUpdated: '2026-12-02',
     sourcePageLastUpdatedNote: LAST_UPDATED_NOTE,
     verifiedDate: '2026-12-02',
     evidence: [
@@ -47,7 +47,7 @@ export const RATE_SOURCES: Record<2026 | 2027, RateSourceMeta> = {
     year: 2027,
     effectiveDate: '2026-12-01',
     sourceUrl: 'https://www.va.gov/disability/compensation-rates/veteran-rates/',
-    sourcePageLastUpdated: '2026-12-01',
+    sourcePageLastUpdated: '2026-12-02',
     sourcePageLastUpdatedNote: LAST_UPDATED_NOTE,
     verifiedDate: '2026-12-02',
     evidence: [

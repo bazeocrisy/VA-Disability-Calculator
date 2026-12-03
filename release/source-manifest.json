@@ -1,0 +1,307 @@
+{
+  "format": "veteranpay-source-manifest-v2",
+  "hash": "sha256:0ad9fcf09519052f80214cbe0af901b2b54992bb26c5daa91004716ade430301",
+  "fileCount": 75,
+  "files": [
+    {
+      "path": ".github/workflows/ci.yml",
+      "sha256": "38a080aa56af3dd835386f726a597efacdb90b04e4e2652c5aab4542699c95f2"
+    },
+    {
+      "path": ".github/workflows/deploy.yml",
+      "sha256": "d1d285861125e6551916df22035cd9df526dd1b68846af2fb04125b387d69bd6"
+    },
+    {
+      "path": "audit/browser/browser-audit.mjs",
+      "sha256": "6a0b16db250eef72d9a32d594266794f9701a1d8ba71e21f27a430f35c984fda"
+    },
+    {
+      "path": "audit/ecfr-table-I.csv",
+      "sha256": "cde40d33233ebcdcd0835bd57d7562743769da157877c3a1e0e3a8cfb3b94675"
+    },
+    {
+      "path": "audit/ecfr_oracle.py",
+      "sha256": "c197a7eec9ff968c9ee6ef2d21f39e27065d421eb3ec5945694c8ee0d21aab51"
+    },
+    {
+      "path": "audit/independent-household-matrix.csv",
+      "sha256": "7cef180b558572a83e141182812ee2b7e8cd3f02b949675936150bd4cb0d0768"
+    },
+    {
+      "path": "audit/independent_oracle.py",
+      "sha256": "ed21da717a43f1286dd1332d2afdd9d06a630ca7dcdf40ff1b1d86ac95726d06"
+    },
+    {
+      "path": "docs/evidence/HR8552-enrolled-retrieved-2026-12-02.htm",
+      "sha256": "f19698714bd54e78086cc9aeae29af3d740f7ee4be4a49e28c26f56193a64a59"
+    },
+    {
+      "path": "docs/evidence/HR8552-enrolled-retrieved-2026-12-02.pdf",
+      "sha256": "5db6326b1c42bfed42728dc776603642f427394e86e61303c4e7ddc357bc0806"
+    },
+    {
+      "path": "docs/evidence/S4487-introduced-2026-05-11.pdf",
+      "sha256": "67e76c6405e03c90becb386234df378bf5eef8e8f7642acea6e77f7d8128f13d"
+    },
+    {
+      "path": "docs/evidence/ecfr-38cfr4.25-retrieved-2026-11-18.html",
+      "sha256": "429e73f164fc1f0f6bbcb61327c85e4f5b58eba48fdfee25b19a2beac32f93a5"
+    },
+    {
+      "path": "docs/evidence/ecfr-38cfr4.25-versions-retrieved-2026-12-02.json",
+      "sha256": "895c357f0614f2a7dd10141c66649ba468ea17250ec168ac6d4dc2a9ad222018"
+    },
+    {
+      "path": "docs/evidence/ecfr-38cfr4.26-retrieved-2026-11-18.html",
+      "sha256": "b9212c58d500ec9e90558654be338c518181ca506b43043b7825a18063a04a9b"
+    },
+    {
+      "path": "docs/evidence/ui-a11y-evidence-2026-11-18.json",
+      "sha256": "86dbae4ae63869a49159e441e105965f6ea4f01eb0ba1a2032e6fd0dee44a032"
+    },
+    {
+      "path": "docs/evidence/va-live-readings-2026-12-02.json",
+      "sha256": "10ab0d8f47a38d7d13d14ccdbd2625d012ad348801991599530983bdfba82fd0"
+    },
+    {
+      "path": "docs/evidence/va-veteran-rates-2026-past-rates-retrieved-2026-12-02.html",
+      "sha256": "a44fd8cbd0103e09e9886f9c86fe6143715eef9bf176a63ab4dab32740302f65"
+    },
+    {
+      "path": "docs/evidence/va-veteran-rates-2026-retrieved-2026-11-18.html",
+      "sha256": "edf7b243d2ecedbfb9d1d5aed3728fcd36b18e6fe8707fdc90dab0029c0d9ffe"
+    },
+    {
+      "path": "docs/evidence/va-veteran-rates-2027-retrieved-2026-12-02.html",
+      "sha256": "0930b08408a4d5a64e7646f1b2863e7ddddcbae876a55653241d775d70ef74ce"
+    },
+    {
+      "path": "docs/evidence/va-veteran-rates-2027-transcribed-2026-12-02.md",
+      "sha256": "b7060d6b964c89686f10db55f0e5192f8d2ce6e2afe77addb6ebdbcf4d385cbb"
+    },
+    {
+      "path": "docs/rate-sources.md",
+      "sha256": "68f7ec0ba2ae2a1a676ce85a3c06942f4f3ae15d5d59030664c0f1c51cb9988a"
+    },
+    {
+      "path": "index.html",
+      "sha256": "60649674992c7c2cf2e9cf1ae068c053ecb11c238978e53a4618f917efda7b21"
+    },
+    {
+      "path": "package-lock.json",
+      "sha256": "b130ca509611de9489194dff9c777ca3d350c454f732db732784291d5ce94885"
+    },
+    {
+      "path": "package.json",
+      "sha256": "23c36b5fea9afb3da5a549313f6af11eaffd3caedb6a05171668eaba50d2598e"
+    },
+    {
+      "path": "public/favicon.svg",
+      "sha256": "33605ac32e8d0a9283b867eabfe7a9640443eaf47924a688b07101cbba869e9d"
+    },
+    {
+      "path": "public/hero/service-members-1600.jpg",
+      "sha256": "3a473b7a1c56dbcf7865f12ca9e1a16266cec321c4d6a49dea77fb9bd737766d"
+    },
+    {
+      "path": "public/hero/service-members-1600.webp",
+      "sha256": "f86f761f16be9a56bcbf227905da0886eaaf03c4302249f4d6b74e3b23ae68ae"
+    },
+    {
+      "path": "public/hero/service-members-960.jpg",
+      "sha256": "adced76d06c1716109820b548a838263d50b983e1e25717d1ea3349c542d7b52"
+    },
+    {
+      "path": "public/hero/service-members-960.webp",
+      "sha256": "1e215de957ba0ee6a450e70db154d3f0e0b10400f466a29e85776c1c1a917d25"
+    },
+    {
+      "path": "public/og-image.jpg",
+      "sha256": "fb5ad097ca188a6751e6e4ba1c7b81861108dc66bcd902825522d68122b32d71"
+    },
+    {
+      "path": "scripts/release-approval.d.mts",
+      "sha256": "7e8bec9a0208d91197a963c1a9ff0018ce28cbb23cf5d4deaab80e4e1394bd6e"
+    },
+    {
+      "path": "scripts/release-approval.mjs",
+      "sha256": "42e76b31767670d2076c085f5f74a398540e8eed89c0092291ff04006275a736"
+    },
+    {
+      "path": "scripts/source-manifest.d.mts",
+      "sha256": "36f827a6b77921c21ac550690b3577bafa565d825001f93674557f85fd58ac2e"
+    },
+    {
+      "path": "scripts/source-manifest.mjs",
+      "sha256": "e641dc01e21fd44b1c8fdb634fafa5f7566a9bd944be7661e6213a065685d9ce"
+    },
+    {
+      "path": "src/App.tsx",
+      "sha256": "8e562d62ff6ce2f6011121892e4c75d2175df898a15b97234dd30d4e9ce4145d"
+    },
+    {
+      "path": "src/components/AmericanFlag.tsx",
+      "sha256": "ac4e77a3c245807c00be2e76314097849dd3b2fec8ca77c3937e6fec40886dde"
+    },
+    {
+      "path": "src/components/CombinedRating.tsx",
+      "sha256": "16a41853589f89201df3d043263c15ee04900b0185d17cdc67c7ad99204f4988"
+    },
+    {
+      "path": "src/components/Hero.tsx",
+      "sha256": "8bf325eb5a8ba45438fbb3339c0758d0280420c6f7318af36aea7cf25a422e1e"
+    },
+    {
+      "path": "src/components/HowItWorks.tsx",
+      "sha256": "2478ff31a18e39a3f180bbd179bf336dd54eaf1eb8a26ee142d2175eff1c6ff3"
+    },
+    {
+      "path": "src/components/QuickPay.tsx",
+      "sha256": "0f9254bcdb76c59a487bc7d69f751fac3fd106f659159d3c16fc4be07223594a"
+    },
+    {
+      "path": "src/components/Sources.tsx",
+      "sha256": "36551b0dfa2960d6986158cbed6f3760aba5e4f4b3029b6fcae8239eb53e493a"
+    },
+    {
+      "path": "src/data/anomalies.ts",
+      "sha256": "de3917c06bb7033cb936df9ac99900be4ce6230d6448e3b30503c5ab47959974"
+    },
+    {
+      "path": "src/data/cola.ts",
+      "sha256": "03fd7e5031362915cb700b624e3c06f8ee97e6caf50424b64f8563de3aca9302"
+    },
+    {
+      "path": "src/data/combinedRatingsTable.ts",
+      "sha256": "3ee9fc0930bb12cfd14d6c3621f5757aac35f9aaa61e94c7efd65a4ddbaf97b1"
+    },
+    {
+      "path": "src/data/provenance.ts",
+      "sha256": "5b226def69bc8ec27f110a48667702c31d33501f974c4f2adedadf23c030a2b1"
+    },
+    {
+      "path": "src/data/rates2026.ts",
+      "sha256": "96535434076ad3fadaed8d676c851ac6e6f882d86b327dbd07391ad5e79e325e"
+    },
+    {
+      "path": "src/data/rates2027.ts",
+      "sha256": "8bf2c2f4fb9435309ce71fccecdff6f393d54692ca4bc47f2a60cff95e3a12be"
+    },
+    {
+      "path": "src/data/types.ts",
+      "sha256": "c925cc2e9c58fd6dff8313bd120e21b4fd59ba1bce5adb81b242c12070c56dac"
+    },
+    {
+      "path": "src/heroArt.ts",
+      "sha256": "db435f73a0a7d9136f4e55fe27da6e2091ea30685c8500315ca6cac6798d32ca"
+    },
+    {
+      "path": "src/lib/advisories.ts",
+      "sha256": "86801ec5a897f9d9e8b47eae8defbc91fe8ac4b50882bed6844ad06b602a1bc1"
+    },
+    {
+      "path": "src/lib/combined.ts",
+      "sha256": "1035864b6e842d3f5d569e1948237a118d24c8e236c4307015e498489a84474d"
+    },
+    {
+      "path": "src/lib/compensation.ts",
+      "sha256": "f6142c6d2b0042c979b364b84e402bdc1c278c25f452645fc1946c0fcc1ef4c4"
+    },
+    {
+      "path": "src/lib/money.ts",
+      "sha256": "e60a85e585d03129ab7cc87dc9d8298d110115eb17d06e1f5fc4d1d9888402e5"
+    },
+    {
+      "path": "src/lib/projection.ts",
+      "sha256": "bf83d5c968e750b6cf48eb17cd915884e11604cd17ac0611d2a2cd4fd03ba817"
+    },
+    {
+      "path": "src/lib/summary.ts",
+      "sha256": "490935ac0f09ec4f676c033122043098cca017e0df62995da68d0a7e4efd1931"
+    },
+    {
+      "path": "src/main.tsx",
+      "sha256": "55c371ea23cd92b1780796f4d6c81116c197ed532b73d46579787428cfa6e0cc"
+    },
+    {
+      "path": "src/styles.css",
+      "sha256": "fe546366a1879b0c9973257eb1b3470d46ba3ed5905ac5f7c1185c6dc839141e"
+    },
+    {
+      "path": "src/test/advisory-ui.test.tsx",
+      "sha256": "40ff7f4db52b3c37a93ec5c96f180cf5a181d9e2fe32c10858e0c66aec6d42d6"
+    },
+    {
+      "path": "src/test/advisory.test.ts",
+      "sha256": "6d92734508414c285b0f4a4ce2189b4bef41240d656d7d2e739d4804d0684d3a"
+    },
+    {
+      "path": "src/test/combined.test.ts",
+      "sha256": "59da3b622d42c4d113f83e84cd7f071e7a0a464699a45d5a66b5244da3dd9492"
+    },
+    {
+      "path": "src/test/compensation.test.ts",
+      "sha256": "bedb8098853d07452de58237253a9147d3f9bc42a931508cca74c6b261eeed56"
+    },
+    {
+      "path": "src/test/ecfr-independent.test.ts",
+      "sha256": "22dcdfb2effc70f0d2d2bdf846bb99a1405472038519b03e0aaa5ead82316408"
+    },
+    {
+      "path": "src/test/evidence-manifest.test.ts",
+      "sha256": "bef0d1a9c13390ffa6478f3224abdbe4ea5cc8a4f60690fb2f8d9081cdcb43c0"
+    },
+    {
+      "path": "src/test/fixtures/audit-approved.md",
+      "sha256": "adf270d469827528ad9818cdd0f0c976c8ba4ab967c212dda9dc01437147d6d9"
+    },
+    {
+      "path": "src/test/fixtures/audit-awaiting-approval.md",
+      "sha256": "278caa926d0cd95727ebe0a02b33f1960f660b11b2b67a81901ae2d4e0f8de1f"
+    },
+    {
+      "path": "src/test/independent-matrix.test.ts",
+      "sha256": "350c160943a85a23080ac35cb60dd9dbaa93be68098049c7e45ae202f848fa6c"
+    },
+    {
+      "path": "src/test/official-snapshots.test.ts",
+      "sha256": "687e4ad6ad5dee472a1b59a3b7e0925e109a7dcce1edc0c8a8826bdcbfa37db9"
+    },
+    {
+      "path": "src/test/provenance.test.ts",
+      "sha256": "a83e468d3503a9765daf75ae2376bc359bcf26938bd9eeebca61e9695e404e84"
+    },
+    {
+      "path": "src/test/rates-2027.test.ts",
+      "sha256": "88e85cbb0e0ba41a763047de40391518efde46288176442e1c541b96685b9c5f"
+    },
+    {
+      "path": "src/test/rates-vs-snapshot.test.ts",
+      "sha256": "0b09790ed083e972d5efaa39d44c6d2d290064979257dbc17cb2cf63aadc57c8"
+    },
+    {
+      "path": "src/test/release-approval.test.ts",
+      "sha256": "0f54473a673db9f2a8bb3237ec207a2b30e25f37682770393a15126ec6d272a2"
+    },
+    {
+      "path": "src/test/snapshot.ts",
+      "sha256": "4ea4ee51219b30e9c18c70aa8689bd47c5844dd5858547d0f74155e2fc39c4b1"
+    },
+    {
+      "path": "src/test/source-manifest.test.ts",
+      "sha256": "a6fa584ae78ca5022de519bcd720b88c187558cc142ef87443af38fb31ca4c10"
+    },
+    {
+      "path": "src/test/ui.test.tsx",
+      "sha256": "9141624fca632117d1141e99df66066182f18ba4b34a56843d7f60c811be187d"
+    },
+    {
+      "path": "tsconfig.json",
+      "sha256": "76c8e0474805f5812fd4eb8067fd28f4fb2e1125bd8326f1eb600c89b53a37c9"
+    },
+    {
+      "path": "vite.config.ts",
+      "sha256": "8b5d820f2709cf6ddc5e2cbe8b6a4ef3c36064833200d11ef8f183ae685be508"
+    }
+  ]
+}
