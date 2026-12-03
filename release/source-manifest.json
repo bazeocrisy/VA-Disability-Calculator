@@ -1,6 +1,6 @@
 {
   "format": "veteranpay-source-manifest-v2",
-  "hash": "sha256:0ad9fcf09519052f80214cbe0af901b2b54992bb26c5daa91004716ade430301",
+  "hash": "sha256:872e7aee6e07aade196b8537ebc3510c27dd5c0eb14c6f8be064549dda4c77be",
   "fileCount": 75,
   "files": [
     {
@@ -13,7 +13,7 @@
     },
     {
       "path": "audit/browser/browser-audit.mjs",
-      "sha256": "6a0b16db250eef72d9a32d594266794f9701a1d8ba71e21f27a430f35c984fda"
+      "sha256": "a2f447ba1ebec95cba4cfb773cdb08999d138486078fdadaaeaf654ece213fcd"
     },
     {
       "path": "audit/ecfr-table-I.csv",

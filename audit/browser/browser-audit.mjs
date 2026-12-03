@@ -48,12 +48,13 @@ for (const [label, viewport] of Object.entries(sizes)) {
     // VA anomaly advisory: 80% + 1 parent
     await page.locator('input[name="rating"][value="80"]').check({ force: true });
     await page.getByRole('group', { name: 'Dependent parents' }).getByLabel('1').check({ force: true });
+    await page.waitForTimeout(600); // let the 0.12-0.15 s chip/button colour transitions finish: axe sampled the 80% chip mid-transition once (transient #8b949f background)
     const alert = page.getByRole('alert');
     check(`[${label}] advisory visible for 80% + 1 parent`, await alert.isVisible());
     const txt = (await alert.innerText()).replace(/\s+/g, ' ');
     check(`[${label}] advisory text has published + pattern amounts and annualized difference`, /\$2,383\.83/.test(txt) && /\$2,323\.83/.test(txt) && /\$720\.00 annualized/.test(txt), txt.slice(0, 160));
     const axe = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
-    check(`[${label}] axe clean with advisory showing`, axe.violations.length === 0, axe.violations.map((v) => v.id).join(','));
+    check(`[${label}] axe clean with advisory showing`, axe.violations.length === 0, axe.violations.map((v) => v.id + ': ' + v.nodes.map((n) => n.target.join(' ') + ' ' + JSON.stringify(n.any[0]?.data ?? {})).join(' | ')).join(' ;; '));
     await alert.scrollIntoViewIfNeeded();
     await page.screenshot({ path: `${OUT}${label}-va-anomaly-advisory.png`, fullPage: false });
     await alert.screenshot({ path: `${OUT}${label}-va-anomaly-advisory-element.png` });
