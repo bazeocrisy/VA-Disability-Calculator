@@ -157,13 +157,77 @@ No forms submit anywhere; no network requests after load (fonts bundled); no coo
 ### How to record approval (for the human reviewer only)
 
 1. Delete the bold release-status line above (the gate rejects any negated approval wording, so it must go).
-2. Add exactly one line, on its own, **not indented** (no leading spaces or tabs), outside any code block, in this exact form:
+2. Run `node scripts/release-approval.mjs --hash` on the exact commit you reviewed. Add exactly one line, on its own, **not indented** (no leading spaces or tabs), outside any code block, in this exact form, ending with that hash (an approval is only valid for the source it names — any later change to an audited file makes it stale):
 
 ```text
-APPROVED FOR RELEASE — Reviewer: <your full name> — Date: YYYY-MM-DD
+APPROVED FOR RELEASE — Reviewer: <your full name> — Date: YYYY-MM-DD — Source: sha256:<64 hex digits printed by: node scripts/release-approval.mjs --hash>
 ```
 
 3. Merge to `main`, then run **Actions → Deploy to GitHub Pages** from `main`, entering the same name.
 
 The example above is inside a code block, so it never counts as an approval.
 APPROVED FOR RELEASE — Reviewer: bazeocrisy — Date: 2026-11-18
+
+> **LEGACY record (2026-11-18), kept as history.** It names no source hash, so the deploy gate no longer accepts it (VP-001). It also predates the official 2027 rates, the anomaly advisory and the remediation below. The owner must replace it with a new record that ends in `— Source: sha256:<hash>` after reviewing the current source.
+
+
+## 2. December 2, 2026 update — official 2027 rates (branch `claude/official-2027-rates`)
+
+Trigger: the Veterans' Compensation Cost-of-Living Adjustment Act of 2026 (H.R. 8552) was reported signed 2026-11-23 and VA.gov now shows official 2027 tables (Chrome showed "Last updated: December 1, 2026"; the saved byte snapshots show December 2, 2026 — see section 3b). The calculator previously showed a PROJECTED 2027 column (2026 × 1.036).
+
+- **Change:** `src/data/rates2027.ts` (official, effective 2026-12-01) replaces the projection in Quick Pay, the summary text, Sources, How It Works and the intro; `src/data/cola.ts` marks VA tables published and records H.R. 8552.
+- **Live-page verification (2026-12-02):** all 122 cells (10%/20% plus every 30–100% household row and added amount) were compared programmatically with the `va-table` values on the live VA.gov page, read in the owner's Chrome: **0 mismatches**. VA's worked example on the page (70% + spouse + 3 children + spouse A&A = $2,452.55) also matches. The sandbox still cannot reach va.gov, so there is no saved HTML copy; the evidence file records the values read from the live page.
+- **Tests:** `src/test/rates-2027.test.ts` (cell-for-cell vs. evidence, row structure, anomaly pinned, 10/20% invariance, example households); UI tests assert no "projected" wording remains. Full suite, typecheck and production build pass.
+- **Effect on users:** 101 of 120 household cells differ from the old projection (max $2.62 apart, excluding the anomaly), so previously displayed 2027 amounts were slightly wrong for most dependent households.
+
+### Open items
+
+1. **80% / "1 parent (no spouse or children)" = $2,383.83 on VA's page.** Stored as published, pinned in `KNOWN_VA_ANOMALIES`, and shown with an accessible advisory (see section 3, VP-002). Only VA can say whether it is intended.
+2. ~~Law citation~~ — resolved in section 3 (VP-004): Public Law 119-149, signed November 23, 2026, from White House, GovInfo and National Archives pages.
+3. SSA 3.6% is still confirmed only via the reviewer (ssa.gov blocks the sandbox).
+4. **Release approval:** the owner's 2026-11-18 record is a legacy record with no source hash. The deploy gate now rejects it (VP-001). It is not edited or replaced here. Only the owner can record a new approval line that ends in `— Source: sha256:<hash>`.
+
+## 3. Forensic remediation (VP-001 … VP-008), branch `claude/official-2027-rates`
+
+Per-finding detail (problem, root cause, action, files, tests, evidence, status) is in `docs/findings-register.md`. Summary:
+
+| ID | Result |
+|---|---|
+| VP-001 | Approval is bound to a SHA-256 of the audited sources (`node scripts/release-approval.mjs --hash`); `docs/audit.md` is excluded so the record can be added. Legacy and stale records are rejected. CI prints the status; deploy enforces it. No approval was created by Claude. |
+| VP-002 | VA's $2,383.83 is kept. The advisory shows only for 80% + 1 parent (no spouse/children) in the 2027 table, in the UI (`role="alert"`), the copied summary and print. |
+| VP-003 | The authentic eCFR §4.25 and §4.26 files are in `docs/evidence/`. `audit/ecfr_oracle.py` re-extracts all 684 Table I cells from the saved HTML; the app matches every one. |
+| VP-004 | Public Law 119-149 (H.R. 8552), signed 2026-11-23, recorded in data, docs, Sources, How It Works and README. |
+| VP-005 | 2026 points to `.../past-rates-2026/`; 2027 to the current page. |
+| VP-006 | `src/data/provenance.ts` is the single source of effective, "Last updated" and verification dates. |
+| VP-007 | "annualized (monthly × 12)" everywhere, with a not-a-calendar-year-payment note. |
+| VP-008 | Projection styling and wording removed; `projection.ts` is isolated (no app import, enforced by test). |
+
+### Verification run (this remediation)
+
+- `audit/independent_oracle.py` builds 30,720 scenarios × 2 years from VA's raw table text only; `src/test/independent-matrix.test.ts` compares the engine on all 61,440 (exact cents; ok 21,960 / invalid 7,680 / unsupported 1,080 per year). VA's worked example = $2,452.55.
+- `audit/browser/browser-audit.mjs` (Chrome + axe, desktop 1280 / tablet 820 / mobile 390): 53 checks covering WCAG 2.2 AA scans on every tab, no horizontal overflow, keyboard focus, no third-party requests or browser storage, advisory visibility, copy summary, print.
+- Exact test counts and commands are in the handoff `logs/`.
+
+### Remaining limitations
+
+- There is no saved raw HTML of the VA 2027 page (the sandbox cannot reach va.gov); evidence is the values read from the live page (`docs/evidence/va-live-readings-2026-12-02.json`).
+- VA's "Last updated" read December 1 in Chrome and December 2 in a text fetch and the saved snapshots; resolved in section 3b in favour of the snapshots, Chrome reading preserved.
+- SSA's announcement was not reachable from the sandbox.
+- The anomaly remains VA-published.
+- Release stays pending until the independent architect verifies and the owner records a new approval.
+
+### 3a. Evidence strengthening on PR #3 (second session, 2026-12-02)
+
+The remediation above was completed by one session; a second session, working from the same instructions, independently re-verified it and added primary evidence. The release gate and application design above are unchanged.
+
+- **Byte snapshots** downloaded directly from VA.gov: the 2027 rates page and the past-rates-2026 page. Every one of the 122 cells in each table matches (`src/test/official-snapshots.test.ts`), as does VA's $2,452.55 worked example.
+- **Enrolled H.R. 8552** text from govinfo.gov and the **eCFR § 4.25 version history** saved; both eCFR section snapshots re-fetched and byte-identical to the 2026-11-18 copies.
+- **Evidence manifest** (`src/test/evidence-manifest.test.ts`): every evidence file sha256-pinned; a missing file fails by name.
+- **Independent re-audit by the second session** (its own oracles, built only from the byte snapshots and the eCFR snapshot): 30,720 household scenarios (2 years × ratings 30–100 × spouse × spouse A&A × parents × 0–15 minors × 0–9 school children) — 0 mismatches; 20,000 seeded combined-rating cases including 4,849 bilateral and 2 § 4.26(d) cases — 0 mismatches; browser audit on desktop and iPhone — 0 axe violations in 16 scans, 0 console errors, copy and print verified.
+- Test suite: **179/179**.
+
+### 3b. Final two corrections (2026-12-03)
+
+**Approval-hash reproducibility.** The earlier hash walked whatever was on disk, so an ignored `*.log` file changed it (the `fdb35f5a…` value quoted earlier was wrong for that reason). It is replaced by `release/source-manifest.json` and `scripts/source-manifest.mjs`: a committed list of covered files and SHA-256s (application source and tests, `public/`, release scripts and workflows, required evidence, configuration, audit tooling). The approval hash derives from that list. Verification (`node scripts/release-approval.mjs --verify-manifest` / `--hash`) uses only the file system, so it gives the same answer in a clean Git checkout and an unpacked ZIP. It reports modified, missing and unexpected files, a REQUIRED file that is absent or has been dropped from the manifest, symbolic links, and a manifest that disagrees with itself. Logs, screenshots, regenerated browser output and `docs/audit.md` do not change it. CI verifies the manifest on every PR; the deploy gate refuses to run if it does not verify. After an intentional change, `--update-manifest` rewrites the manifest (this is not an approval). Tests: `src/test/source-manifest.test.ts`.
+
+**VA "Last updated" metadata.** `sourcePageLastUpdated` is now **December 2, 2026** for both years, matching the saved byte snapshots. The Chrome observation of December 1, 2026 (2026-12-02T21:22Z) is preserved in `docs/evidence/va-live-readings-2026-12-02.json`, in `RATE_SOURCES[*].sourcePageLastUpdatedNote`, and here. Effective dates (Dec 1, 2025 / Dec 1, 2026) and our verification date (Dec 2, 2026) remain separately labelled. No rate, calculation or safeguard changed.

@@ -1,0 +1,272 @@
+{
+  "total": 53,
+  "passed": 53,
+  "failed": 0,
+  "results": [
+    {
+      "name": "[desktop] axe WCAG 2.2 AA — Quick Pay",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] no horizontal overflow — Quick Pay",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] axe WCAG 2.2 AA — Combined Rating",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] no horizontal overflow — Combined Rating",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] axe WCAG 2.2 AA — How It Works",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] no horizontal overflow — How It Works",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] axe WCAG 2.2 AA — Sources",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] no horizontal overflow — Sources",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] keyboard Tab reaches controls (21 distinct)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] focused elements show a focus indicator",
+      "pass": true,
+      "detail": "0 without"
+    },
+    {
+      "name": "[desktop] no console/page errors",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] no third-party network requests (privacy)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] no cookies/localStorage/sessionStorage",
+      "pass": true,
+      "detail": "{\"ls\":0,\"ss\":0,\"cookie\":\"\"}"
+    },
+    {
+      "name": "[desktop] advisory visible for 80% + 1 parent",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] advisory text has published + pattern amounts and annualized difference",
+      "pass": true,
+      "detail": "⚠ Advisory: Check this amount: VA’s published figure looks inconsistent VA’s 2027 table lists $2,383.83 per month for a Veteran rated 80% with one dependent par"
+    },
+    {
+      "name": "[desktop] axe clean with advisory showing",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] copied summary contains ADVISORY, VA value, annualized",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] advisory still visible in print media",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] print PDF generated",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] no advisory for 80% + 2 parents",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "[tablet] axe WCAG 2.2 AA — Quick Pay",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "[tablet] no horizontal overflow — Quick Pay",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "[tablet] axe WCAG 2.2 AA — Combined Rating",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "[tablet] no horizontal overflow — Combined Rating",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "[tablet] axe WCAG 2.2 AA — How It Works",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "[tablet] no horizontal overflow — How It Works",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "[tablet] axe WCAG 2.2 AA — Sources",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "[tablet] no horizontal overflow — Sources",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "[tablet] keyboard Tab reaches controls (21 distinct)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "[tablet] focused elements show a focus indicator",
+      "pass": true,
+      "detail": "0 without"
+    },
+    {
+      "name": "[tablet] no console/page errors",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "[tablet] no third-party network requests (privacy)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "[tablet] no cookies/localStorage/sessionStorage",
+      "pass": true,
+      "detail": "{\"ls\":0,\"ss\":0,\"cookie\":\"\"}"
+    },
+    {
+      "name": "[mobile] axe WCAG 2.2 AA — Quick Pay",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "[mobile] no horizontal overflow — Quick Pay",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "[mobile] axe WCAG 2.2 AA — Combined Rating",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "[mobile] no horizontal overflow — Combined Rating",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "[mobile] axe WCAG 2.2 AA — How It Works",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "[mobile] no horizontal overflow — How It Works",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "[mobile] axe WCAG 2.2 AA — Sources",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "[mobile] no horizontal overflow — Sources",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "[mobile] keyboard Tab reaches controls (17 distinct)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "[mobile] focused elements show a focus indicator",
+      "pass": true,
+      "detail": "0 without"
+    },
+    {
+      "name": "[mobile] no console/page errors",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "[mobile] no third-party network requests (privacy)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "[mobile] no cookies/localStorage/sessionStorage",
+      "pass": true,
+      "detail": "{\"ls\":0,\"ss\":0,\"cookie\":\"\"}"
+    },
+    {
+      "name": "[mobile] advisory visible for 80% + 1 parent",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "[mobile] advisory text has published + pattern amounts and annualized difference",
+      "pass": true,
+      "detail": "⚠ Advisory: Check this amount: VA’s published figure looks inconsistent VA’s 2027 table lists $2,383.83 per month for a Veteran rated 80% with one dependent par"
+    },
+    {
+      "name": "[mobile] axe clean with advisory showing",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "[mobile] copied summary contains ADVISORY, VA value, annualized",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "[mobile] advisory still visible in print media",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "[mobile] print PDF generated",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "[mobile] no advisory for 80% + 2 parents",
+      "pass": true,
+      "detail": ""
+    }
+  ]
+}

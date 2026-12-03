@@ -114,7 +114,7 @@ export default function App() {
             </div>
             <div className="intro__item">
               <span className="intro__num">2027</span>
-              <p>Clearly labeled projections using the 3.6% COLA</p>
+              <p>Official VA rates (3.6% COLA), effective December 1, 2026</p>
             </div>
             <div className="intro__item">
               <span className="intro__num">§ 4.25</span>

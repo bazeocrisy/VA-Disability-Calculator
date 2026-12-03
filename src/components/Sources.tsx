@@ -1,12 +1,13 @@
-import { RATES_2026 } from '../data/rates2026';
 import { COLA_2027 } from '../data/cola';
-import { formatMultiplier, formatPercentFromBasisPoints } from '../lib/money';
+import { COLA_LAW_2026, RATE_SOURCES, SSA_COLA_ANNOUNCEMENT, formatLongDate } from '../data/provenance';
+import { formatPercentFromBasisPoints } from '../lib/money';
 
 const SOURCES = [
   {
     group: 'VA compensation rates',
     links: [
-      { href: 'https://www.va.gov/disability/compensation-rates/veteran-rates/', label: 'VA.gov — Current Veterans disability compensation rates' },
+      { href: RATE_SOURCES[2027].sourceUrl, label: 'VA.gov — Current (2027) Veterans disability compensation rates' },
+      { href: RATE_SOURCES[2026].sourceUrl, label: 'VA.gov — Past rates: 2026 Veterans disability compensation rates' },
       { href: 'https://www.va.gov/disability/compensation-rates/special-monthly-compensation-rates/', label: 'VA.gov — Special monthly compensation (SMC) rates' },
       { href: 'https://www.va.gov/disability/about-disability-ratings/', label: 'VA.gov — About disability ratings' },
       { href: 'https://www.va.gov/disability/eligibility/special-claims/unemployability/', label: 'VA.gov — Individual Unemployability (TDIU)' },
@@ -20,11 +21,11 @@ const SOURCES = [
     ],
   },
   {
-    group: 'Cost-of-living adjustment',
+    group: 'Cost-of-living adjustment and the enacting law',
     links: [
-      { href: COLA_2027.sourceUrl, label: 'SSA — Social Security Announces 3.6 Percent Benefit Increase for 2027 (Oct 14, 2026)' },
+      { href: SSA_COLA_ANNOUNCEMENT.url, label: SSA_COLA_ANNOUNCEMENT.label },
       { href: 'https://www.ssa.gov/news/en/cola/index.html', label: 'SSA — Cost-of-Living Adjustment (COLA) information' },
-      { href: 'https://www.congress.gov/bill/119th-congress/senate-bill/4487', label: 'Congress.gov — S. 4487, Veterans’ Compensation Cost-of-Living Adjustment Act of 2026' },
+      ...COLA_LAW_2026.sources.map((l) => ({ href: l.url, label: l.label })),
     ],
   },
 ];
@@ -33,23 +34,32 @@ export function Sources() {
   return (
     <div className="sources">
       <div className="verify-grid">
-        <div className="verify">
-          <span className="badge badge--official">Official</span>
-          <h3>2026 VA rates</h3>
-          <p>
-            Effective December 1, 2025. Every one of the 122 published cells was copied from VA.gov (page last updated
-            November 2, 2026) and checked against a saved copy of the page on {RATES_2026.retrievedDate}.
-          </p>
-        </div>
-        <div className="verify">
-          <span className="badge badge--projected">Projected</span>
-          <h3>2027 estimates</h3>
-          <p>
-            2026 rates × {formatMultiplier(COLA_2027.basisPoints)} (a {formatPercentFromBasisPoints(COLA_2027.basisPoints)}{' '}
-            increase), from the Social Security COLA announced October 14, 2026. VA had not published 2027 tables when
-            last verified on {COLA_2027.lastVerified}.
-          </p>
-        </div>
+        {([2026, 2027] as const).map((y) => (
+          <div className="verify" key={y}>
+            <span className="badge badge--official">Official</span>
+            <h3>{y} VA rates</h3>
+            <dl className="verify__dates">
+              <div>
+                <dt>Rates effective</dt>
+                <dd>{formatLongDate(RATE_SOURCES[y].effectiveDate)}</dd>
+              </div>
+              <div>
+                <dt>VA page “Last updated”</dt>
+                <dd>{formatLongDate(RATE_SOURCES[y].sourcePageLastUpdated)}</dd>
+              </div>
+              <div>
+                <dt>Checked by us against VA.gov</dt>
+                <dd>{formatLongDate(RATE_SOURCES[y].verifiedDate)}</dd>
+              </div>
+            </dl>
+            <p>
+              Every published cell (122) was compared with the live VA page.{' '}
+              {y === 2027
+                ? `VA applied the ${formatPercentFromBasisPoints(COLA_2027.basisPoints)} cost-of-living adjustment announced by Social Security on ${formatLongDate(SSA_COLA_ANNOUNCEMENT.date)}, under Public Law ${COLA_LAW_2026.publicLawNumber} (${COLA_LAW_2026.bill}), signed ${formatLongDate(COLA_LAW_2026.signedDate)}.`
+                : 'These are VA’s archived 2026 tables.'}
+            </p>
+          </div>
+        ))}
       </div>
       {SOURCES.map((s) => (
         <section key={s.group} className="source-group" aria-label={s.group}>

@@ -42,12 +42,19 @@ describe('App', () => {
     expect(screen.queryByRole('img', { name: /Placeholder for hero artwork/i })).toBeNull();
   });
 
-  it('labels 2026 official and 2027 PROJECTED results with dates', () => {
+  it('labels both 2026 and 2027 results as official VA rates with dates, and nothing is PROJECTED', () => {
     render(<App />);
-    expect(screen.getByText('Official VA rate')).toBeTruthy();
-    expect(screen.getByText('PROJECTED')).toBeTruthy();
-    expect(screen.getByText(/not an official VA rate/)).toBeTruthy();
-    expect(screen.getAllByText(/Nov 18, 2026|2026-11-18/).length).toBeGreaterThan(0);
+    expect(screen.getAllByText('Official VA rate')).toHaveLength(2);
+    expect(screen.getByText('2027 Official')).toBeTruthy();
+    expect(screen.queryByText('PROJECTED')).toBeNull();
+    expect(document.body.textContent).not.toMatch(/projected|projection/i);
+    const text = document.body.textContent!.replace(/\s+/g, ' ');
+    expect(text).toContain('Rates effective Dec 1, 2025 · checked against VA.gov on Dec 2, 2026');
+    expect(text).toContain('Rates effective Dec 1, 2026 · checked against VA.gov on Dec 2, 2026 · 3.6% COLA');
+  });
+  it('2027 default 70% veteran-alone shows the official $1,873.55', () => {
+    render(<App />);
+    expect(screen.getAllByText('$1,873.55').length).toBeGreaterThan(0);
   });
 
   it('computes the default 70% veteran-alone amount and updates on input', () => {
@@ -94,12 +101,27 @@ describe('App', () => {
     expect(document.querySelectorAll('textarea, input[type="text"], input[type="file"], input[type="date"]').length).toBe(0);
   });
 
-  it('Sources explains the projection as 2026 rates × 1.036 (a 3.6% increase)', () => {
+  it('Sources lists 2027 as official VA rates effective Dec 1, 2026, and cites H.R. 8552', () => {
     render(<App />);
     fireEvent.click(screen.getByRole('tab', { name: 'Sources' }));
     const verify = document.querySelector('.verify-grid')!.textContent!.replace(/\s+/g, ' ');
-    expect(verify).toContain('2026 rates × 1.036 (a 3.6% increase)');
+    expect(verify).toContain('2027 VA rates');
+    // three DIFFERENT dates, each labelled: effective date, VA page "Last updated", our verification date
+    const dates = [...document.querySelectorAll('.verify')].map((v) =>
+      Object.fromEntries([...v.querySelectorAll('.verify__dates div')].map((d) => [d.querySelector('dt')!.textContent, d.querySelector('dd')!.textContent])),
+    );
+    expect(dates).toEqual([
+      { 'Rates effective': 'December 1, 2025', 'VA page “Last updated”': 'December 2, 2026', 'Checked by us against VA.gov': 'December 2, 2026' },
+      { 'Rates effective': 'December 1, 2026', 'VA page “Last updated”': 'December 2, 2026', 'Checked by us against VA.gov': 'December 2, 2026' },
+    ]);
+    expect(verify).toContain('Public Law 119-149 (H.R. 8552), signed November 23, 2026');
     expect(verify).not.toMatch(/× 3\.6%/);
+    const hrefs = [...document.querySelectorAll('a')].map((a) => a.getAttribute('href'));
+    expect(hrefs).toContain('https://www.va.gov/disability/compensation-rates/veteran-rates/past-rates-2026/');
+    expect(hrefs).toContain('https://www.govinfo.gov/content/pkg/HOB-2026/html/HOB-2026-hr8552.htm');
+    expect(hrefs).toContain('https://www.archives.gov/federal-register/laws/current.html');
+    expect(hrefs.some((h) => h?.includes('whitehouse.gov'))).toBe(true);
+    expect(document.body.textContent).not.toMatch(/unconfirmed|not yet confirmed|pending bill|S\. 4487/i);
   });
 
   it('renders without React warnings (incl. fetchpriority) and sets the hero image priority attribute', () => {
@@ -145,5 +167,16 @@ describe('American flag', () => {
     const { container } = render(<App />);
     const svg = container.querySelector('.hero__flag-svg')!;
     expect(svg.querySelectorAll('rect[fill="#B22234"]').length).toBe(7);
+  });
+});
+
+describe('annualized wording in the rendered UI (VP-007)', () => {
+  it('labels monthly × 12 as annualized everywhere and explains it is not a guaranteed yearly payment', () => {
+    render(<App />);
+    const text = document.body.textContent!.replace(/\s+/g, ' ');
+    expect(text).toContain('annualized (monthly × 12)');
+    expect(text).toContain('Annualized (× 12)');
+    expect(text).toContain('not a guaranteed calendar-year payment');
+    expect(text).not.toMatch(/per year|\/year|Annual \(×/);
   });
 });

@@ -50,7 +50,10 @@ export interface RateTable {
   effectiveDate: string;
   sourceUrl: string;
   sourcePageLastUpdated?: string;
+  /** Date every cell was last compared with the live VA page (see provenance.ts `verifiedDate`). */
   retrievedDate: string;
+  /** Date of an earlier saved snapshot of the page, when one exists. */
+  snapshotRetrievedDate?: string;
   /** 10% and 20%: dependents never change the amount. */
   low: Record<10 | 20, Cents>;
   household: Record<HouseholdRating, HouseholdRates>;

@@ -1,0 +1,19 @@
+VeteranPay — VA compensation estimate
+Rating: 80% · Spouse: no · Children under 18: 0 · Children 18–23 in school: 0 · Dependent parents: 1
+
+2026 OFFICIAL (effective Dec 1, 2025): $2,242.15/month · $26,905.80 annualized (monthly × 12)
+  - With 1 parent (no spouse or children): $2,242.15
+2027 OFFICIAL (effective Dec 1, 2026): $2,383.83/month · $28,605.96 annualized (monthly × 12)
+  - With 1 parent (no spouse or children): $2,383.83
+
+  ADVISORY — Check this amount: VA’s published figure looks inconsistent
+  VA’s 2027 table lists $2,383.83 per month for a Veteran rated 80% with one dependent parent and no spouse or children. That is the amount shown here, exactly as VA published it.
+  In every other 80% row of the same table, one parent adds $146.00. Applying that pattern here would give $2,323.83 — $60.00 less per month ($720.00 annualized). We have not changed VA’s number, and we cannot tell whether it is intended or an error on VA’s page.
+  Before you rely on this figure, check your VA award letter or call VA at 800-827-1000. If VA corrects its page, this calculator will be updated.
+
+
+COLA difference (2027 official − 2026 official): +$141.68/month · +$1,700.16 annualized (monthly × 12)
+
+Annualized = monthly amount × 12, an illustration only — not a guaranteed calendar-year payment.
+Sources: 2027 rates https://www.va.gov/disability/compensation-rates/veteran-rates/ (effective 2026-12-01, checked 2026-12-02); 2026 rates https://www.va.gov/disability/compensation-rates/veteran-rates/past-rates-2026/ (effective 2025-12-01, checked 2026-12-02).
+Independent veteran resource. Not affiliated with the U.S. Department of Veterans Affairs.

@@ -56,7 +56,7 @@ describe('VA worked examples (quoted on the VA.gov rates page)', () => {
     expect(r.kind).toBe('ok');
     if (r.kind === 'ok') {
       expect(r.monthly).toBe(236745);
-      expect(r.annual).toBe(236745 * 12);
+      expect(r.annualized).toBe(236745 * 12);
       expect(r.lines.map((l) => l.cents)).toEqual([207445, 15200, 14100]);
     }
   });
@@ -88,7 +88,7 @@ describe('every dependent permutation at 30–100% matches the official-page ora
                 expect(r.kind, JSON.stringify(h)).toBe('ok');
                 if (r.kind === 'ok') {
                   expect(r.monthly, JSON.stringify(h)).toBe(expected(h));
-                  expect(r.annual).toBe(r.monthly * 12);
+                  expect(r.annualized).toBe(r.monthly * 12);
                   expect(r.lines.reduce((s, l) => s + l.cents, 0)).toBe(r.monthly);
                 }
                 count++;
@@ -184,11 +184,11 @@ describe('VA-recognized permanently incapable adult child (not yet supported)', 
 
 describe('2027 projection', () => {
   const p = projectRateTable(RATES_2026, COLA_2027);
-  it('is labeled projected and never official', () => {
+  it('projection helper still labels results projected and never official (VA 2027 is now published; helper kept for future years)', () => {
     expect(p.status).toBe('projected');
     expect(p.year).toBe(2027);
     expect(p.projection?.colaBasisPoints).toBe(360);
-    expect(COLA_2027.vaTablesPublished).toBe(false);
+    expect(COLA_2027.vaTablesPublished).toBe(true);
     const r = calculateCompensation({ ...base, rating: 100 }, p);
     expect(r.kind === 'ok' && r.status).toBe('projected');
   });
