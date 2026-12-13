@@ -602,6 +602,15 @@ h3 {
   .field-row {
     grid-template-columns: 1fr 1fr;
   }
+  /* Side by side: labels line up at the top, number boxes line up at the bottom,
+     even when only one field has a hint line under its label. */
+  .field-row > .field {
+    display: flex;
+    flex-direction: column;
+  }
+  .field-row > .field > .stepper {
+    margin-top: auto;
+  }
 }
 select {
   width: 100%;

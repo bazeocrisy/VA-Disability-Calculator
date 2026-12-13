@@ -1,6 +1,6 @@
 {
   "format": "veteranpay-source-manifest-v2",
-  "hash": "sha256:9df95a75373dc237bc1a9baf5bc9ee42aafe099f290a0173891aff90495bdb84",
+  "hash": "sha256:cc8a89c82d30d82c0417e6fa5ac0ad124788d336e3de5caff87b6b47d2545291",
   "fileCount": 75,
   "files": [
     {
@@ -225,7 +225,7 @@
     },
     {
       "path": "src/styles.css",
-      "sha256": "fe546366a1879b0c9973257eb1b3470d46ba3ed5905ac5f7c1185c6dc839141e"
+      "sha256": "79bd6722346d2c3fbcd0f8e99ba393ec4db99a52196cacbbbf046d0128fe4bd3"
     },
     {
       "path": "src/test/advisory-ui.test.tsx",
