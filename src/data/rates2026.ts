@@ -1,11 +1,13 @@
 import type { RateTable } from './types';
+import { RATES_2026_SNAPSHOT, RATE_SOURCES } from './provenance';
 
 /**
  * OFFICIAL 2026 VA disability compensation rates (effective December 1, 2025).
  *
- * Source: https://www.va.gov/disability/compensation-rates/veteran-rates/
- * Page "Last updated: November 2, 2026". Retrieved 2026-11-18.
- * Snapshot: docs/evidence/va-veteran-rates-2026-retrieved-2026-11-18.html
+ * Authoritative source: https://www.va.gov/disability/compensation-rates/veteran-rates/past-rates-2026/
+ * (VA moved the 2026 tables there when it published 2027). All dates and URLs come from ./provenance.ts.
+ * First saved 2026-11-18 from the then-current page (docs/evidence/va-veteran-rates-2026-retrieved-2026-11-18.html);
+ * re-verified cell by cell against the live past-rates page on 2026-12-02 (docs/evidence/va-live-readings-2026-12-02.json).
  *
  * All money values are INTEGER CENTS, copied cell-for-cell from the VA page.
  * src/test/rates-vs-snapshot.test.ts re-parses the snapshot and asserts every cell.
@@ -14,10 +16,11 @@ import type { RateTable } from './types';
 export const RATES_2026: RateTable = {
   year: 2026,
   status: 'official',
-  effectiveDate: '2025-12-01',
-  sourceUrl: 'https://www.va.gov/disability/compensation-rates/veteran-rates/',
-  sourcePageLastUpdated: '2026-11-02',
-  retrievedDate: '2026-11-18',
+  effectiveDate: RATE_SOURCES[2026].effectiveDate,
+  sourceUrl: RATE_SOURCES[2026].sourceUrl,
+  sourcePageLastUpdated: RATE_SOURCES[2026].sourcePageLastUpdated,
+  retrievedDate: RATE_SOURCES[2026].verifiedDate,
+  snapshotRetrievedDate: RATES_2026_SNAPSHOT.retrievedDate,
   low: { 10: 18042, 20: 35666 },
   household: {
     30: {

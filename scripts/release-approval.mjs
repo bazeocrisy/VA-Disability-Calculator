@@ -13,11 +13,30 @@
  * "NOT APPROVED" or a revoked/withdrawn/rescinded approval; placeholder or example names;
  * invalid or future dates; a reviewer name that does not exactly match the one supplied to the
  * workflow. Example records inside fenced code blocks and HTML comments are ignored.
+ *
+ * SOURCE BINDING (VP-001): a record is only valid for the exact audited source it was written for.
+ * The record must end with " — Source: sha256:<64 hex>", the deterministic hash of the audited files
+ * (scripts/source-manifest.mjs: application source, required evidence, configuration, release controls and
+ * audit tooling; release/source-manifest.json lists them). Regenerated audit output (screenshots, logs,
+ * result files) and docs/audit.md — the file that holds the
+ * approval record — are deliberately NOT part of the hash, so writing the record can never change the hash
+ * it names. Any change to an audited file changes the hash and invalidates earlier approvals. Records
+ * without a Source (the pre-2026-12-02 format) are legacy and are never accepted.
+ *
+ *   APPROVED FOR RELEASE — Reviewer: Jane Q. Doe — Date: 2026-12-01 — Source: sha256:<hash>
+ *
+ * Print the current hash with:  node scripts/release-approval.mjs --hash
  */
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { AUDITED_PATHS, computeSourceHash, verifyManifest, writeManifest } from './source-manifest.mjs';
 
-const RECORD = /^APPROVED FOR RELEASE — Reviewer: (.+?) — Date: (\d{4}-\d{2}-\d{2})$/;
+export { AUDITED_PATHS, computeSourceHash };
+
+const RECORD =
+  /^APPROVED FOR RELEASE — Reviewer: (.+?) — Date: (\d{4}-\d{2}-\d{2})(?: — Source: (sha256:[0-9a-f]{64}))?$/;
+const HASH_FORMAT = /^sha256:[0-9a-f]{64}$/;
+
 const PLACEHOLDER = /[<>[\]{}]|\b(example|sample|placeholder|your name|reviewer name|name here|tbd|todo|n\/a|xxx|jane doe|john doe)\b/i;
 const NEGATION = [
   /\bnot\s+approved\b/i,
@@ -55,9 +74,18 @@ function isValidPastDate(iso, today) {
  * @param {string} markdown contents of docs/audit.md
  * @param {string} reviewer reviewer name supplied to the workflow
  * @param {string} [today] YYYY-MM-DD (defaults to the current UTC date)
- * @returns {{ ok: true, reviewer: string, date: string } | { ok: false, reason: string }}
+ * @param {string} [currentSourceHash] "sha256:<hex>" of the source being released (computeSourceHash). Required.
+ * @returns {{ ok: true, reviewer: string, date: string, sourceHash: string } | { ok: false, reason: string }}
  */
-export function checkReleaseApproval(markdown, reviewer, today = new Date().toISOString().slice(0, 10)) {
+export function checkReleaseApproval(
+  markdown,
+  reviewer,
+  today = new Date().toISOString().slice(0, 10),
+  currentSourceHash = undefined,
+) {
+  if (!currentSourceHash || !HASH_FORMAT.test(currentSourceHash)) {
+    return { ok: false, reason: 'The current source hash was not supplied or is malformed; an approval cannot be bound to the source.' };
+  }
   const wanted = normalize(reviewer ?? '');
   if (!wanted) return { ok: false, reason: 'No reviewer name was supplied.' };
   if (PLACEHOLDER.test(wanted)) return { ok: false, reason: 'The supplied reviewer name looks like a placeholder.' };
@@ -86,7 +114,7 @@ export function checkReleaseApproval(markdown, reviewer, today = new Date().toIS
     if (m[1] !== normalize(m[1])) {
       return { ok: false, reason: `Approval line has irregular spacing in the reviewer name: "${raw}"` };
     }
-    records.push({ name: m[1], date: m[2] });
+    records.push({ name: m[1], date: m[2], source: m[3] });
   }
 
   if (records.length === 0) return { ok: false, reason: 'No approval record found in docs/audit.md.' };
@@ -98,17 +126,97 @@ export function checkReleaseApproval(markdown, reviewer, today = new Date().toIS
   if (rec.name !== wanted) {
     return { ok: false, reason: `Approval record names "${rec.name}", but the workflow was run for "${wanted}".` };
   }
-  return { ok: true, reviewer: rec.name, date: rec.date };
+  if (!rec.source) {
+    return {
+      ok: false,
+      reason:
+        'Legacy approval record: it has no "— Source: sha256:…" binding, so it does not say which code was approved and is no longer accepted. Review the current source and record a new approval that includes the current source hash (node scripts/release-approval.mjs --hash).',
+    };
+  }
+  if (rec.source !== currentSourceHash) {
+    return {
+      ok: false,
+      reason: `Stale approval: it was recorded for source ${rec.source} but the current audited source is ${currentSourceHash}. An audited file changed after approval; review the change and record a new approval.`,
+    };
+  }
+  return { ok: true, reviewer: rec.name, date: rec.date, sourceHash: rec.source };
 }
 
-// CLI: node scripts/release-approval.mjs <path-to-audit.md> <reviewer>
+/**
+ * The source the gate approves: only usable when the committed manifest, the files on disk and the
+ * REQUIRED list all agree. Works in a Git checkout and in an unpacked ZIP (no Git involved).
+ * @returns {{ ok: true, hash: string } | { ok: false, reason: string, errors: string[] }}
+ */
+export function currentSource(root = process.cwd()) {
+  const v = verifyManifest(root);
+  if (v.ok) return { ok: true, hash: v.hash };
+  return {
+    ok: false,
+    errors: v.errors,
+    reason: `Source manifest verification failed (${v.errors.length} problem${v.errors.length === 1 ? '' : 's'}): ${v.errors.slice(0, 5).join('; ')}${v.errors.length > 5 ? '; …' : ''}`,
+  };
+}
+
+// CLI:
+//   node scripts/release-approval.mjs <path-to-audit.md> <reviewer>   (deploy gate: exit 1 unless approved for THIS source)
+//   node scripts/release-approval.mjs --hash                          (print the verified source hash; exit 1 if the manifest does not verify)
+//   node scripts/release-approval.mjs --verify-manifest               (list modified / missing / unexpected files; exit 1 on any)
+//   node scripts/release-approval.mjs --update-manifest               (developer action after an intentional change; NOT an approval)
+//   node scripts/release-approval.mjs --status <path-to-audit.md> [reviewer]  (CI notice; never fails)
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
-  const [file, reviewer] = process.argv.slice(2);
-  const result = checkReleaseApproval(readFileSync(file, 'utf8'), reviewer);
-  if (result.ok) {
-    console.log(`Release approval verified: ${result.reviewer} on ${result.date}.`);
+  const args = process.argv.slice(2);
+  const root = process.cwd();
+  if (args[0] === '--update-manifest') {
+    const r = writeManifest(root);
+    if (!r.ok) {
+      for (const e of r.errors) console.error(e);
+      process.exit(1);
+    }
+    console.log(`Wrote release/source-manifest.json (${r.manifest.fileCount} files). Source hash: ${r.manifest.hash}`);
+    console.log('This is not an approval. The owner records approval separately in docs/audit.md.');
+  } else if (args[0] === '--verify-manifest') {
+    const v = verifyManifest(root);
+    if (v.ok) console.log(`Manifest verified: ${v.fileCount} files. Source hash: ${v.hash}`);
+    else {
+      for (const e of v.errors) console.error(e);
+      process.exit(1);
+    }
+  } else if (args[0] === '--hash') {
+    const src = currentSource(root);
+    if (!src.ok) {
+      for (const e of src.errors) console.error(e);
+      process.exit(1);
+    }
+    console.log(src.hash);
+  } else if (args[0] === '--status') {
+    const [, file, reviewer] = args;
+    const md = readFileSync(file, 'utf8');
+    const src = currentSource(root);
+    if (!src.ok) {
+      console.log(`Release approval is NOT current (deploys are blocked until fixed): ${src.reason}`);
+    } else {
+      const name = reviewer ?? /^APPROVED FOR RELEASE — Reviewer: (.+?) — Date:/m.exec(md.replace(/```[\s\S]*?```/g, ''))?.[1] ?? '';
+      const result = checkReleaseApproval(md, name, undefined, src.hash);
+      console.log(`Current audited source hash: ${src.hash}`);
+      console.log(
+        result.ok
+          ? `Release approval is current for ${result.reviewer} (${result.date}).`
+          : `Release approval is NOT current (deploys are blocked until fixed): ${result.reason}`,
+      );
+    }
   } else {
-    console.error(`::error::Release blocked — ${result.reason}`);
-    process.exit(1);
+    const [file, reviewer] = args;
+    const src = currentSource(root);
+    if (!src.ok) {
+      console.error(`::error::Release blocked — ${src.reason}`);
+      process.exit(1);
+    }
+    const result = checkReleaseApproval(readFileSync(file, 'utf8'), reviewer, undefined, src.hash);
+    if (result.ok) {
+      console.log(`Release approval verified: ${result.reviewer} on ${result.date} for source ${result.sourceHash}.`);
+    } else {
+      console.error(`::error::Release blocked — ${result.reason}`);
+      process.exit(1);
+    }
   }
 }

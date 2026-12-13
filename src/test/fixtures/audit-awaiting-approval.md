@@ -14,5 +14,5 @@
 2. Add exactly one line, on its own, not indented, outside any code block, in this exact form:
 
 ```text
-APPROVED FOR RELEASE — Reviewer: <your full name> — Date: YYYY-MM-DD
+APPROVED FOR RELEASE — Reviewer: <your full name> — Date: YYYY-MM-DD — Source: sha256:<64 hex digits printed by: node scripts/release-approval.mjs --hash>
 ```

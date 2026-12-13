@@ -1,5 +1,6 @@
 import type { Cents, HouseholdRates, PayableRating, RateTable } from '../data/types';
 import { PAYABLE_RATINGS } from '../data/types';
+import { advisoriesFor, type Advisory } from './advisories';
 
 export const MAX_CHILDREN = 15;
 
@@ -35,9 +36,12 @@ export type CompensationResult =
       year: number;
       status: RateTable['status'];
       monthly: Cents;
-      annual: Cents;
+      /** Monthly × 12. An illustration only — not a guaranteed calendar-year payment. */
+      annualized: Cents;
       lines: LineItem[];
       notes: string[];
+      /** Plain-language notices (e.g. a VA-published anomaly). Never changes `monthly`. */
+      advisories: Advisory[];
     }
   | { kind: 'unsupported'; year: number; reasons: string[] }
   | { kind: 'invalid'; errors: string[] };
@@ -135,9 +139,10 @@ export function calculateCompensation(h: Household, table: RateTable): Compensat
       year: table.year,
       status: table.status,
       monthly: cents,
-      annual: cents * 12,
+      annualized: cents * 12,
       lines: [{ label: `Basic rate at ${h.rating}%`, cents, source: `${h.rating}% rate` }],
       notes,
+      advisories: [],
     };
   }
 
@@ -187,8 +192,9 @@ export function calculateCompensation(h: Household, table: RateTable): Compensat
     year: table.year,
     status: table.status,
     monthly,
-    annual: monthly * 12,
+    annualized: monthly * 12,
     lines,
     notes,
+    advisories: advisoriesFor(table, h.rating, rowKey),
   };
 }

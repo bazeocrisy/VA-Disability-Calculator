@@ -12,7 +12,7 @@
 2. Add exactly one line, on its own, not indented, outside any code block, in this exact form:
 
 ```text
-APPROVED FOR RELEASE — Reviewer: <your full name> — Date: YYYY-MM-DD
+APPROVED FOR RELEASE — Reviewer: <your full name> — Date: YYYY-MM-DD — Source: sha256:<64 hex digits printed by: node scripts/release-approval.mjs --hash>
 ```
 
-APPROVED FOR RELEASE — Reviewer: Marcus T. Hill — Date: 2026-12-01
+APPROVED FOR RELEASE — Reviewer: Marcus T. Hill — Date: 2026-12-01 — Source: sha256:abababababababababababababababababababababababababababababababab
