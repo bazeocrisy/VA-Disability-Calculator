@@ -221,14 +221,23 @@ describe('release gate and CLI', () => {
     expect(st.status).toBe(0);
     expect(st.stdout).toMatch(/NOT current/);
   });
-  it('the owner’s old (legacy) approval line is still rejected and nothing in the repo records an approval', () => {
+  it('live docs/audit.md is valid in BOTH legitimate states: legacy/stale lines rejected, at most one line bound to the current source and it is accepted', () => {
+    // Must pass before AND after the owner records an approval (deploy.yml runs npm test after the gate).
     const audit = readFileSync(resolve(ROOT, 'docs/audit.md'), 'utf8');
     const hash = verifyManifest(ROOT).hash!;
     const lines = audit.replace(/```[\s\S]*?```/g, '').split('\n').filter((l) => /^APPROVED FOR RELEASE/.test(l));
-    expect(lines.every((l) => !l.includes(hash))).toBe(true);
-    for (const l of lines) {
+    const current = lines.filter((l) => l.endsWith(`— Source: ${hash}`));
+    expect(current.length).toBeLessThanOrEqual(1);
+    for (const l of lines.filter((x) => !current.includes(x))) {
+      // any record not bound to the current source (e.g. the 2026-11-18 legacy line) can never authorize a deploy
       const name = /Reviewer: (.+?) — Date:/.exec(l)![1];
-      expect(checkReleaseApproval(audit, name, '2030-01-01', hash).ok).toBe(false);
+      expect(checkReleaseApproval(`# audit\n\n${l}\n`, name, '2030-01-01', hash).ok).toBe(false);
+    }
+    if (current.length === 1) {
+      const name = /Reviewer: (.+?) — Date:/.exec(current[0])![1];
+      expect(checkReleaseApproval(audit, name, undefined, hash)).toMatchObject({ ok: true, reviewer: name });
+    } else {
+      expect(lines.length === 0 || lines.every((l) => !l.includes(hash))).toBe(true);
     }
   });
 });
