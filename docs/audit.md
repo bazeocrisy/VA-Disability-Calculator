@@ -166,7 +166,7 @@ APPROVED FOR RELEASE — Reviewer: <your full name> — Date: YYYY-MM-DD — Sou
 3. Merge to `main`, then run **Actions → Deploy to GitHub Pages** from `main`, entering the same name.
 
 The example above is inside a code block, so it never counts as an approval.
-APPROVED FOR RELEASE — Reviewer: bazeocrisy — Date: 2026-11-18
+APPROVED FOR RELEASE — Reviewer: bazeocrisy — Date: 2026-12-13 — Source: sha256:872e7aee6e07aade196b8537ebc3510c27dd5c0eb14c6f8be064549dda4c77be
 
 > **LEGACY record (2026-11-18), kept as history.** It names no source hash, so the deploy gate no longer accepts it (VP-001). It also predates the official 2027 rates, the anomaly advisory and the remediation below. The owner must replace it with a new record that ends in `— Source: sha256:<hash>` after reviewing the current source.
 
